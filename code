@@ -1,0 +1,3224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Personal Hub — Finance &amp; Motorbike Maintenance Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .modal-backdrop {
+      background-color: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(2px);
+    }
+    .thin-scroll::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    html.dark body {
+      background-color: #0b1120;
+      color: #f1f5f9;
+    }
+    html.dark header,
+    html.dark .bg-white,
+    html.dark .bg-white\/95 {
+      background-color: #111827 !important;
+    }
+    html.dark .bg-slate-50,
+    html.dark .bg-slate-50\/80,
+    html.dark .bg-slate-50\/70 {
+      background-color: #1e293b !important;
+    }
+    html.dark .bg-slate-100 {
+      background-color: #1e293b !important;
+    }
+    html.dark .bg-slate-200 {
+      background-color: #334155 !important;
+    }
+    html.dark .border-slate-200,
+    html.dark .border-slate-100,
+    html.dark .border-slate-300 {
+      border-color: #273449 !important;
+    }
+    html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+      border-color: #273449 !important;
+    }
+    html.dark .text-slate-900 {
+      color: #f8fafc !important;
+    }
+    html.dark .text-slate-700 {
+      color: #cbd5e1 !important;
+    }
+    html.dark .text-slate-600,
+    html.dark .text-slate-500 {
+      color: #94a3b8 !important;
+    }
+    html.dark input,
+    html.dark select {
+      background-color: #0f172a !important;
+      color: #f8fafc !important;
+      border-color: #334155 !important;
+    }
+    html.dark .hover\:bg-slate-50:hover,
+    html.dark .hover\:bg-slate-50\/80:hover,
+    html.dark .hover\:bg-slate-100:hover {
+      background-color: #1e293b !important;
+    }
+    html.dark .bg-slate-900 {
+      background-color: #10b981 !important;
+      color: #ffffff !important;
+    }
+    html.dark .bg-slate-900:hover {
+      background-color: #059669 !important;
+    }
+    html.dark .thin-scroll::-webkit-scrollbar-thumb {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><rect x="3" y="3" width="7.5" height="7.5" rx="2" fill="currentColor" fill-opacity="0.25"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" fill="currentColor" fill-opacity="0.25"/></svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight truncate">Personal Hub</h1>
+          <p class="text-[11px] text-slate-500 hidden sm:block leading-none">Finances &amp; Motorbike Maintenance</p>
+        </div>
+      </div>
+
+      <!-- Desktop Tabs -->
+      <nav class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-xl" aria-label="Primary navigation">
+        <button data-tab="dashboard" class="nav-tab px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+        </button>
+        <button data-tab="finances" class="nav-tab px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5">
+          <i data-lucide="wallet" class="w-4 h-4"></i> Finances
+        </button>
+        <button data-tab="garage" class="nav-tab px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5">
+          <i data-lucide="wrench" class="w-4 h-4"></i> Motorbike Garage
+        </button>
+      </nav>
+
+      <!-- Quick Actions -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="relative" id="addRecordsWrapper">
+          <button id="btnAddRecords" type="button" aria-expanded="false" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 sm:py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium transition-colors shadow-sm">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Add Records</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 opacity-80"></i>
+          </button>
+          <div id="menuAddRecords" class="hidden absolute right-0 mt-2 w-52 rounded-2xl bg-white border border-slate-200 shadow-xl py-1.5 z-50">
+            <button id="btnMenuAddTx" type="button" class="w-full px-3.5 py-2.5 text-left text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition-colors">
+              <span class="p-1.5 rounded-lg bg-sky-50 text-sky-600"><i data-lucide="banknote" class="w-4 h-4"></i></span>
+              <span>Add Transaction</span>
+            </button>
+            <button id="btnMenuAddService" type="button" aria-expanded="false" class="w-full px-3.5 py-2.5 text-left text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center justify-between gap-2 transition-colors">
+              <span class="flex items-center gap-2.5">
+                <span class="p-1.5 rounded-lg bg-emerald-50 text-emerald-600"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="w-4 h-4"><circle cx="5.2" cy="17.2" r="3.1" stroke="currentColor" stroke-width="2"/><circle cx="18.8" cy="17.2" r="3.1" stroke="currentColor" stroke-width="2"/><path d="M1.8 9.2L7 11.4c1.2-.9 2.8-1.4 4.5-1.4 1.6 0 2.7.5 3.6 1l2.1-3.3 1.2.4-.9 2.3 2.5 1.9c-.4 1.4-1.6 2.4-3 2.8l-2 2.4H8.8l-1.5-2.6-5.5-5.7z" fill="currentColor"/><path d="M15.6 10.5L18.8 17.2M5.2 17.2L8.8 14.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+                <span>Add Service</span>
+              </span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
+            </button>
+            <div id="subMenuAddService" class="hidden border-t border-slate-100 bg-slate-50/80 py-1">
+              <button id="btnSubLogFuel" type="button" class="w-full pl-8 pr-3.5 py-2 text-left text-sm font-medium text-slate-700 hover:bg-slate-100 flex items-center gap-2.5 transition-colors">
+                <span class="p-1 rounded-md bg-amber-100 text-amber-600"><i data-lucide="fuel" class="w-3.5 h-3.5"></i></span>
+                <span>Log Fuel</span>
+              </button>
+              <button id="btnSubLogMaint" type="button" class="w-full pl-8 pr-3.5 py-2 text-left text-sm font-medium text-slate-700 hover:bg-slate-100 flex items-center gap-2.5 transition-colors">
+                <span class="p-1 rounded-md bg-emerald-100 text-emerald-600"><i data-lucide="wrench" class="w-3.5 h-3.5"></i></span>
+                <span>Log Maintenance</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <button id="btnFullscreen" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 transition-colors" title="Toggle Fullscreen" aria-label="Toggle Fullscreen">
+          <i data-lucide="maximize-2" class="w-4 h-4"></i>
+        </button>
+        <button id="btnOpenSettings" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 transition-colors" title="Settings &amp; Data" aria-label="Settings and Data">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Tabs -->
+    <div class="md:hidden border-t border-slate-100 px-3 py-1.5 flex items-center gap-1 bg-slate-50">
+      <button data-tab="dashboard" class="nav-tab flex-1 py-1.5 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-colors">
+        <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> Dashboard
+      </button>
+      <button data-tab="finances" class="nav-tab flex-1 py-1.5 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-colors">
+        <i data-lucide="wallet" class="w-3.5 h-3.5"></i> Finances
+      </button>
+      <button data-tab="garage" class="nav-tab flex-1 py-1.5 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-colors">
+        <i data-lucide="wrench" class="w-3.5 h-3.5"></i> Garage
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- ==================== DASHBOARD VIEW ==================== -->
+    <section id="view-dashboard" class="space-y-5">
+      <!-- Compact KPI Row -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm">
+          <div class="flex items-center justify-between gap-1 text-slate-500 text-[11px] font-medium uppercase tracking-wider">
+            <span class="truncate">Income</span>
+            <span class="p-1 rounded-md bg-emerald-50 text-emerald-600 shrink-0"><i data-lucide="trending-up" class="w-3.5 h-3.5"></i></span>
+          </div>
+          <div id="kpiMonthIncome" class="mt-1 text-lg sm:text-xl font-bold text-emerald-600 tabular-nums">—</div>
+          <div id="kpiIncomeSub" class="mt-0.5 text-[11px] text-slate-500 tabular-nums truncate">—</div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm">
+          <div class="flex items-center justify-between gap-1 text-slate-500 text-[11px] font-medium uppercase tracking-wider">
+            <span class="truncate">Expense</span>
+            <span class="p-1 rounded-md bg-rose-50 text-rose-600 shrink-0"><i data-lucide="trending-down" class="w-3.5 h-3.5"></i></span>
+          </div>
+          <div id="kpiMonthSpend" class="mt-1 text-lg sm:text-xl font-bold text-rose-600 tabular-nums">—</div>
+          <div class="mt-1.5 w-full bg-slate-100 rounded-full h-1 overflow-hidden">
+            <div id="kpiBudgetBar" class="bg-rose-500 h-1 rounded-full transition-all" style="width: 0%"></div>
+          </div>
+          <div id="kpiBudgetSub" class="mt-0.5 text-[11px] text-slate-500 tabular-nums truncate">—</div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm">
+          <div class="flex items-center justify-between gap-1 text-slate-500 text-[11px] font-medium uppercase tracking-wider">
+            <span class="truncate">This Month Net</span>
+            <span class="p-1 rounded-md bg-indigo-50 text-indigo-600 shrink-0"><i data-lucide="banknote" class="w-3.5 h-3.5"></i></span>
+          </div>
+          <div id="kpiNetBalance" class="mt-1 text-lg sm:text-xl font-bold text-slate-900 tabular-nums">—</div>
+          <div id="kpiNetSub" class="mt-0.5 text-[11px] text-slate-500 tabular-nums truncate">—</div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm">
+          <div class="flex items-center justify-between gap-1 text-slate-500 text-[11px] font-medium uppercase tracking-wider">
+            <span class="truncate">Motorbike Spend (Month)</span>
+            <span class="p-1 rounded-md bg-amber-50 text-amber-600 shrink-0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="w-3.5 h-3.5"><circle cx="5.2" cy="17.2" r="3.1" stroke="currentColor" stroke-width="2"/><circle cx="18.8" cy="17.2" r="3.1" stroke="currentColor" stroke-width="2"/><path d="M1.8 9.2L7 11.4c1.2-.9 2.8-1.4 4.5-1.4 1.6 0 2.7.5 3.6 1l2.1-3.3 1.2.4-.9 2.3 2.5 1.9c-.4 1.4-1.6 2.4-3 2.8l-2 2.4H8.8l-1.5-2.6-5.5-5.7z" fill="currentColor"/><path d="M15.6 10.5L18.8 17.2M5.2 17.2L8.8 14.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+          </div>
+          <div id="kpiBikeSpend" class="mt-1 text-lg sm:text-xl font-bold text-slate-900 tabular-nums">—</div>
+          <div id="kpiBikeSpendSub" class="mt-0.5 text-[11px] text-slate-500 tabular-nums truncate">—</div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-base font-semibold text-slate-900">Monthly Cash Flow &amp; Motorbike Costs</h2>
+              <p class="text-xs text-slate-500">Income vs. general expenses and motorbike spend</p>
+            </div>
+          </div>
+          <div class="relative h-72">
+            <canvas id="chartCashFlow"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-start justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-base font-semibold text-slate-900">Expense Breakdown</h2>
+              <p id="catChartSub" class="text-xs text-slate-500">This month by category</p>
+            </div>
+            <div class="inline-flex items-center bg-slate-100 p-0.5 rounded-lg shrink-0">
+              <button type="button" data-cat-range="month" class="cat-range-btn px-2 py-1 rounded-md text-[11px] font-medium bg-white text-slate-900 shadow-sm transition-colors">This Month</button>
+              <button type="button" data-cat-range="all" class="cat-range-btn px-2 py-1 rounded-md text-[11px] font-medium text-slate-600 transition-colors">All Time</button>
+            </div>
+          </div>
+          <div class="relative h-72">
+            <canvas id="chartCategories"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom: Recent Transactions -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-base font-semibold text-slate-900">Recent Transactions</h2>
+            <p class="text-xs text-slate-500">Latest income &amp; expenses</p>
+          </div>
+          <button data-goto="finances" class="text-xs font-medium text-emerald-600 hover:text-emerald-700">View All &rarr;</button>
+        </div>
+        <div id="dashRecentTxList" class="divide-y divide-slate-100 flex-1"></div>
+      </div>
+    </section>
+
+    <!-- ==================== FINANCES VIEW ==================== -->
+    <section id="view-finances" class="hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">Finances</h2>
+          <p class="text-sm text-slate-500">Track income, living costs, and motorbike-related spending in one ledger.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnImportFinances" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium transition-colors">
+            <i data-lucide="upload" class="w-4 h-4"></i> Import
+          </button>
+          <button id="btnExportFinances" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium transition-colors">
+            <i data-lucide="download" class="w-4 h-4"></i> Export
+          </button>
+          <button id="btnAddTxFin" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-medium transition-colors">
+            <i data-lucide="plus" class="w-4 h-4"></i> Add Transaction
+          </button>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm space-y-3">
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+          <div class="relative flex-1 min-w-[160px]">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="filterSearch" type="text" placeholder="Search..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <select id="filterMonth" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+          <button id="btnToggleFinFilters" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium transition-colors whitespace-nowrap" aria-expanded="false">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+            <span>Filters</span>
+            <span id="finFilterBadge" class="hidden px-1.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700 leading-none">0</span>
+            <i id="finFilterChevron" data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 transition-transform"></i>
+          </button>
+        </div>
+        <div id="finExtraFilters" class="hidden pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+          <select id="filterType" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="all">All Types</option>
+            <option value="expense">Expenses Only</option>
+            <option value="income">Income Only</option>
+          </select>
+          <select id="filterCategory" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="all">All Categories</option>
+          </select>
+          <select id="filterPayment" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="all">All Payment Methods</option>
+          </select>
+          <select id="filterBike" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="all">All Motorbikes &amp; General</option>
+            <option value="bike_only">Any Motorbike Linked</option>
+          </select>
+          <button id="btnResetFinFilters" type="button" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 text-sm font-medium transition-colors">
+            Reset Filters
+          </button>
+        </div>
+      </div>
+
+      <!-- Filtered Summary Strip -->
+      <div class="grid grid-cols-3 gap-3">
+        <div class="bg-white rounded-xl border border-slate-200 px-4 py-3">
+          <div class="text-xs text-slate-500">Filtered Income</div>
+          <div id="finSumIncome" class="text-base sm:text-lg font-bold text-emerald-600 tabular-nums mt-0.5">—</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 px-4 py-3">
+          <div class="text-xs text-slate-500">Filtered Expenses</div>
+          <div id="finSumExpense" class="text-base sm:text-lg font-bold text-rose-600 tabular-nums mt-0.5">—</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 px-4 py-3">
+          <div class="text-xs text-slate-500">Filtered Net</div>
+          <div id="finSumNet" class="text-base sm:text-lg font-bold text-slate-900 tabular-nums mt-0.5">—</div>
+        </div>
+      </div>
+
+      <!-- Transactions Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto thin-scroll">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                <th class="py-3 px-4">Date</th>
+                <th class="py-3 px-4">Description</th>
+                <th class="py-3 px-4">Category</th>
+                <th class="py-3 px-4">Payment</th>
+                <th class="py-3 px-4">Motorbike</th>
+                <th class="py-3 px-4 text-right">Amount</th>
+                <th class="py-3 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="finTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+        <div id="finEmptyState" class="hidden py-12 text-center text-slate-500 text-sm">
+          No transactions match your current filters.
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== BIKE GARAGE VIEW ==================== -->
+    <section id="view-garage" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">Motorbike Garage</h2>
+          <p class="text-sm text-slate-500">Monitor component wear, log mileage, and track service costs per motorbike.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnAddBike" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium transition-colors">
+            <i data-lucide="plus" class="w-4 h-4"></i> Add Motorbike
+          </button>
+          <button id="btnAddTask" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium transition-colors">
+            <i data-lucide="bell-plus" class="w-4 h-4"></i> Add Component
+          </button>
+        </div>
+      </div>
+
+      <!-- Bike Selector Cards -->
+      <div id="garageBikeCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <!-- Selected Bike Detail -->
+      <div id="garageDetailPanel" class="space-y-6">
+        <!-- Odometer & Quick Ride Bar -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 id="selectedBikeName" class="text-lg font-bold text-slate-900">—</h3>
+              <span id="selectedBikeType" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">—</span>
+            </div>
+            <p id="selectedBikeStats" class="text-sm text-slate-500 mt-1 tabular-nums">—</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl p-1">
+              <input id="inputQuickRide" type="number" inputmode="decimal" min="1" step="any" placeholder="Ride dist." class="w-24 sm:w-28 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <button id="btnLogRide" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium transition-colors">
+                + Log Ride
+              </button>
+            </div>
+            <button id="btnLogFuelBar" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-medium transition-colors shadow-sm">
+              <i data-lucide="fuel" class="w-4 h-4"></i> + Log Fuel
+            </button>
+            <button id="btnEditBike" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium transition-colors">
+              Edit Motorbike
+            </button>
+          </div>
+        </div>
+
+        <!-- Component Wear Grid -->
+        <div>
+          <h4 class="text-sm font-semibold text-slate-700 uppercase tracking-wider mb-3">Component Wear &amp; Intervals</h4>
+          <div id="garageTaskGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+
+        <!-- Service History Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2">
+            <h4 class="text-base font-semibold text-slate-900">Service History</h4>
+            <div class="flex items-center gap-3">
+              <button id="btnExportService" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium transition-colors">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> Export
+              </button>
+              <button id="btnLogServiceForBike" class="text-xs font-medium text-emerald-600 hover:text-emerald-700">+ Log Service</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto thin-scroll">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                  <th class="py-3 px-4">Date</th>
+                  <th class="py-3 px-4">Service / Component</th>
+                  <th class="py-3 px-4">Odometer</th>
+                  <th class="py-3 px-4">Type</th>
+                  <th class="py-3 px-4 text-right">Cost</th>
+                  <th class="py-3 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="garageServiceBody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+          <div id="garageServiceEmpty" class="hidden py-10 text-center text-slate-500 text-sm">
+            No maintenance logs recorded for this bike yet.
+          </div>
+        </div>
+
+        <!-- Fuel & Economy Section -->
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-semibold text-slate-700 uppercase tracking-wider">Fuel &amp; Economy</h4>
+            <button id="btnLogFuelForBike" class="text-xs font-medium text-amber-600 hover:text-amber-700">+ Log Fuel</button>
+          </div>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="bg-white rounded-xl border border-slate-200 px-4 py-3">
+              <div class="text-xs text-slate-500">Avg Fuel Economy</div>
+              <div id="fuelKpiAvg" class="text-base sm:text-lg font-bold text-slate-900 tabular-nums mt-0.5">—</div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 px-4 py-3">
+              <div class="text-xs text-slate-500">Consumption</div>
+              <div id="fuelKpiL100" class="text-base sm:text-lg font-bold text-slate-900 tabular-nums mt-0.5">—</div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 px-4 py-3">
+              <div class="text-xs text-slate-500">Total Fuel Spend</div>
+              <div id="fuelKpiSpend" class="text-base sm:text-lg font-bold text-amber-600 tabular-nums mt-0.5">—</div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 px-4 py-3">
+              <div class="text-xs text-slate-500">Last Fill-Up</div>
+              <div id="fuelKpiLast" class="text-base sm:text-lg font-bold text-slate-900 tabular-nums mt-0.5">—</div>
+            </div>
+          </div>
+
+          <!-- Fuel Economy Chart -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div>
+                <h4 class="text-base font-semibold text-slate-900">Fuel Economy Trend</h4>
+                <p class="text-xs text-slate-500">Efficiency per full-tank fill-up over time</p>
+              </div>
+              <div class="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-xl self-start sm:self-auto" role="group" aria-label="Fuel chart timeframe">
+                <button type="button" data-fuel-range="1m" class="fuel-range-btn px-3 py-1 rounded-lg text-xs font-medium transition-colors">1 Month</button>
+                <button type="button" data-fuel-range="3m" class="fuel-range-btn px-3 py-1 rounded-lg text-xs font-medium transition-colors">3 Months</button>
+                <button type="button" data-fuel-range="1y" class="fuel-range-btn px-3 py-1 rounded-lg text-xs font-medium transition-colors">1 Year</button>
+              </div>
+            </div>
+            <div class="relative h-64">
+              <canvas id="chartFuelEconomy"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+              <h4 class="text-base font-semibold text-slate-900">Fuel Log</h4>
+              <span class="text-xs text-slate-500">Economy calculated between fill-ups</span>
+            </div>
+            <div class="overflow-x-auto thin-scroll">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                    <th class="py-3 px-4">Date</th>
+                    <th class="py-3 px-4">Station / Notes</th>
+                    <th class="py-3 px-4">Odometer</th>
+                    <th class="py-3 px-4 text-right">Volume</th>
+                    <th class="py-3 px-4 text-right">Economy</th>
+                    <th class="py-3 px-4 text-right">Cost</th>
+                    <th class="py-3 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="garageFuelBody" class="divide-y divide-slate-100 text-sm"></tbody>
+              </table>
+            </div>
+            <div id="garageFuelEmpty" class="hidden py-10 text-center text-slate-500 text-sm">
+              No fuel fill-ups logged for this motorbike yet.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg transition-all">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastMsg">Saved</span>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Transaction Modal -->
+  <div id="modalTx" class="fixed inset-0 z-40 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="modalTxTitle" class="text-lg font-bold text-slate-900">Add Transaction</h3>
+        <button data-close="modalTx" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="formTx" class="space-y-3.5">
+        <input type="hidden" id="txId" />
+        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
+          <button type="button" data-tx-type="expense" class="tx-type-btn py-1.5 rounded-lg text-sm font-medium transition-colors">Expense</button>
+          <button type="button" data-tx-type="income" class="tx-type-btn py-1.5 rounded-lg text-sm font-medium transition-colors">Income</button>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Amount</label>
+            <input id="txAmount" type="text" inputmode="decimal" pattern="^[0-9]+(\.[0-9]{1,2})?$" placeholder="0.00" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Date</label>
+            <input id="txDate" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Description</label>
+          <input id="txDesc" type="text" required placeholder="e.g. Groceries, Fuel, Oil change, Salary" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Category</label>
+            <select id="txCategory" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Payment Method</label>
+            <select id="txPaymentMethod" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Link to Motorbike (Optional)</label>
+          <select id="txBikeId" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="">None (General)</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close="modalTx" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium">Save Transaction</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Log Service Modal -->
+  <div id="modalService" class="fixed inset-0 z-40 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900">Log Motorbike Service</h3>
+        <button data-close="modalService" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="formService" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Motorbike</label>
+          <select id="srvBikeId" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Component / Task (Resets wear bar if selected)</label>
+          <select id="srvTaskId" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="">Custom / General Service</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Service Title</label>
+          <input id="srvTitle" type="text" required placeholder="e.g. Engine oil &amp; filter change" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Date</label>
+            <input id="srvDate" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Odometer at Service</label>
+            <input id="srvOdo" type="number" inputmode="numeric" min="0" step="1" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Cost</label>
+            <input id="srvCost" type="number" inputmode="decimal" min="0" step="0.01" value="0" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Performed By</label>
+            <select id="srvBy" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="DIY">DIY</option>
+              <option value="Workshop">Workshop / Mechanic</option>
+            </select>
+          </div>
+        </div>
+        <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer pt-1">
+          <input id="srvSyncFinance" type="checkbox" checked class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+          <span>Also record cost as an expense in Finances</span>
+        </label>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close="modalService" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium">Save Service</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bike Modal -->
+  <div id="modalBike" class="fixed inset-0 z-40 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="modalBikeTitle" class="text-lg font-bold text-slate-900">Add Motorbike</h3>
+        <button data-close="modalBike" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="formBike" class="space-y-3.5">
+        <input type="hidden" id="bikeEditId" />
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Bike Name / Model</label>
+          <input id="bikeName" type="text" required placeholder="e.g. Yamaha MT-07" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Type</label>
+            <select id="bikeType" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="Sport / Naked">Sport / Naked</option>
+              <option value="Touring / Adventure">Touring / Adventure</option>
+              <option value="Cruiser">Cruiser</option>
+              <option value="Scooter / Maxi-Scooter">Scooter / Maxi-Scooter</option>
+              <option value="Commuter / Underbone">Commuter / Underbone</option>
+              <option value="Dual-Sport / Off-Road">Dual-Sport / Off-Road</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Current Odometer</label>
+            <input id="bikeOdo" type="number" inputmode="numeric" min="0" step="1" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Purchase Price (Optional)</label>
+          <input id="bikePrice" type="number" min="0" step="1" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="flex items-center justify-between pt-2">
+          <button type="button" id="btnDeleteBike" class="hidden px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 text-sm font-medium">Delete Motorbike</button>
+          <div class="flex gap-2 ml-auto">
+            <button type="button" data-close="modalBike" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium">Save Bike</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Component / Maintenance Task Modal -->
+  <div id="modalTask" class="fixed inset-0 z-40 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="modalTaskTitle" class="text-lg font-bold text-slate-900">Add Component Interval</h3>
+        <button data-close="modalTask" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="formTask" class="space-y-3.5">
+        <input type="hidden" id="taskEditId" />
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Motorbike</label>
+          <select id="taskBikeId" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Component / Service Name</label>
+          <input id="taskName" type="text" required placeholder="e.g. Engine Oil, Chain Tension, Brake Pads" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Service Interval</label>
+            <input id="taskInterval" type="number" min="10" step="10" required placeholder="500" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Last Serviced At (Odo)</label>
+            <input id="taskLastKm" type="number" min="0" step="1" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close="modalTask" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium">Save Component</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings & Data Modal -->
+  <div id="modalSettings" class="fixed inset-0 z-40 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900">Settings &amp; Data</h3>
+        <button data-close="modalSettings" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="formSettings" class="space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Currency</label>
+            <select id="setCurrency" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+              <option value="S$">SGD (S$)</option>
+              <option value="$">USD ($)</option>
+              <option value="€">EUR (€)</option>
+              <option value="£">GBP (£)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Distance Unit</label>
+            <select id="setUnit" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+              <option value="km">Kilometers (km)</option>
+              <option value="mi">Miles (mi)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Monthly Budget</label>
+            <input id="setBudget" type="number" min="0" step="50" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Appearance</label>
+            <select id="setTheme" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+              <option value="system">System (Auto)</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium">Save Preferences</button>
+      </form>
+
+      <div class="border-t border-slate-200 pt-4 space-y-2.5">
+        <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Data Management</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btnExportJson" class="py-2 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700">Export JSON Backup</button>
+          <label class="py-2 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700 text-center cursor-pointer">
+            Import JSON
+            <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+          <button id="btnResetDemo" class="py-2 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700">Reset Sample Data</button>
+          <button id="btnClearAll" class="py-2 px-3 rounded-xl border border-rose-200 hover:bg-rose-50 text-xs font-medium text-rose-600">Clear All Data</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Log Fuel Modal -->
+  <div id="modalFuel" class="fixed inset-0 z-40 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="modalFuelTitle" class="text-lg font-bold text-slate-900">Log Fuel Fill-Up</h3>
+        <button data-close="modalFuel" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="formFuel" class="space-y-3.5">
+        <input type="hidden" id="fuelEditId" />
+        <div class="rounded-xl border border-dashed border-amber-300 bg-amber-50/50 p-3 space-y-2">
+          <div class="flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-slate-800">Scan Receipt (Not Saved)</div>
+              <div id="fuelScanStatus" class="text-[11px] text-slate-500 truncate">Auto-fill station, RON, liters, date &amp; total</div>
+            </div>
+            <label class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-medium cursor-pointer transition-colors shadow-sm">
+              <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+              <span>Scan Receipt</span>
+              <input id="fuelReceiptInput" type="file" accept="image/*" class="hidden" />
+            </label>
+          </div>
+          <div id="fuelReceiptAttachedRow" class="hidden items-center justify-between gap-2 pt-1.5 border-t border-amber-200/70 text-xs">
+            <span class="inline-flex items-center gap-1 text-emerald-700 font-medium"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Scanned in memory (won't be saved)</span>
+            <div class="flex items-center gap-3">
+              <button id="btnFuelReceiptPreview" type="button" class="text-slate-700 hover:underline font-medium">View</button>
+              <button id="btnFuelReceiptClear" type="button" class="text-rose-600 hover:underline font-medium">Remove</button>
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Motorbike</label>
+            <select id="fuelBikeId" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Country</label>
+            <select id="fuelCountry" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="SG">Singapore (SGD)</option>
+              <option value="MY">Malaysia (MYR)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Date</label>
+            <input id="fuelDate" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Odometer</label>
+            <input id="fuelOdo" type="number" inputmode="numeric" min="0" step="1" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Petrol Station</label>
+            <select id="fuelStationBrand" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">RON / Fuel Grade</label>
+            <select id="fuelRon" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Volume (Liters)</label>
+            <input id="fuelLiters" type="number" inputmode="decimal" min="0.001" step="0.001" required placeholder="10.500" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <div>
+            <label id="fuelCostLabel" class="block text-xs font-medium text-slate-600 mb-1">Total Cost (SGD)</label>
+            <input id="fuelCost" type="number" inputmode="decimal" min="0" step="0.01" required placeholder="29.50" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+        </div>
+        <div id="fuelMyrBox" class="hidden rounded-xl border border-amber-200 bg-amber-50/70 p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span id="fuelFxStatus" class="font-medium text-amber-800">Fetching MYR → SGD rate...</span>
+            <div class="flex items-center gap-1">
+              <span class="text-slate-600">1 MYR =</span>
+              <input id="fuelFxRate" type="number" inputmode="decimal" min="0.01" step="0.0001" value="0.3000" class="w-20 px-2 py-0.5 rounded-lg border border-amber-300 bg-white text-xs font-semibold tabular-nums text-right" />
+              <span class="text-slate-600">SGD</span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-xs pt-1 border-t border-amber-200/70">
+            <span class="text-slate-600">Converted to SGD:</span>
+            <span id="fuelConvertedSgd" class="font-bold text-slate-900 tabular-nums">S$0.00</span>
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-xs text-slate-500 px-1">
+          <span>Price per liter:</span>
+          <span id="fuelPerLiterPreview" class="font-semibold text-slate-700 tabular-nums">—</span>
+        </div>
+        <div class="space-y-2 pt-1">
+          <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+            <input id="fuelFullTank" type="checkbox" checked class="rounded border-slate-300 text-amber-600 focus:ring-amber-500" />
+            <span>Full tank fill-up (for economy calculation)</span>
+          </label>
+          <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+            <input id="fuelSyncFinance" type="checkbox" checked class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+            <span>Also record cost as an expense in Finances</span>
+          </label>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close="modalFuel" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-medium">Save Fill-Up</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Export Finances Modal -->
+  <div id="modalSheets" class="fixed inset-0 z-40 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900">Export Finances</h3>
+        <button data-close="modalSheets" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">What to export</label>
+        <select id="sheetsExportScope" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+          <option value="finances">Finances Ledger (Transactions)</option>
+          <option value="maintenance">Motorbike Maintenance Logs</option>
+          <option value="both">Both (Finances + Maintenance)</option>
+        </select>
+      </div>
+      <div class="space-y-2 pt-1">
+        <button id="btnCopyOpenSheets" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium transition-colors">
+          <i data-lucide="sheet" class="w-4 h-4"></i> Export to Google Sheets (Copy &amp; Open)
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btnFinExportExcel" type="button" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-medium transition-colors">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i> Excel (.xlsx)
+          </button>
+          <button id="btnSheetsDownloadCsv" type="button" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-medium transition-colors">
+            <i data-lucide="download" class="w-4 h-4 text-slate-500"></i> CSV (.csv)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import Finances Modal (Google Sheets Paste / CSV / Excel) -->
+  <div id="modalImportFinances" class="fixed inset-0 z-40 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900">Import from Google Sheets</h3>
+        <button data-close="modalImportFinances" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500">Copy rows from Google Sheets and paste below, or upload a downloaded <code>.csv</code> / <code>.xlsx</code> file. Columns like Date, Type, Description, Category, Payment Method, Motorbike, and Amount are matched automatically.</p>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Paste Google Sheets Rows or CSV</label>
+          <textarea id="importFinPaste" rows="5" placeholder="Date&#9;Type&#9;Description&#9;Category&#9;Payment Method&#9;Amount&#10;2026-12-15&#9;expense&#9;Lunch&#9;Food&#9;Maribank&#9;12.50" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+        </div>
+        <div class="flex items-center justify-between gap-3">
+          <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer transition-colors">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
+            <span>Upload .csv / .xlsx</span>
+            <input id="importFinFile" type="file" class="hidden" />
+          </label>
+          <span id="importFinFileName" class="text-xs text-slate-500 truncate flex-1">Or paste above</span>
+        </div>
+        <div id="importFinSheetRow" class="hidden">
+          <label class="block text-xs font-medium text-slate-600 mb-1">Excel Sheet</label>
+          <select id="importFinSheetSelect" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 text-xs bg-white"></select>
+        </div>
+        <div id="importFinMapBox" class="hidden p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="text-[11px] font-semibold text-slate-600 uppercase tracking-wider">Column Mapping</div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+            <div>
+              <label class="block text-[11px] text-slate-500 mb-0.5">Date</label>
+              <select id="mapColDate" class="import-col-map w-full px-2 py-1 rounded-lg border border-slate-200 bg-white text-xs"></select>
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-500 mb-0.5">Description</label>
+              <select id="mapColDesc" class="import-col-map w-full px-2 py-1 rounded-lg border border-slate-200 bg-white text-xs"></select>
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-500 mb-0.5">Amount</label>
+              <select id="mapColAmt" class="import-col-map w-full px-2 py-1 rounded-lg border border-slate-200 bg-white text-xs"></select>
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-500 mb-0.5">Type</label>
+              <select id="mapColType" class="import-col-map w-full px-2 py-1 rounded-lg border border-slate-200 bg-white text-xs"></select>
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-500 mb-0.5">Category</label>
+              <select id="mapColCat" class="import-col-map w-full px-2 py-1 rounded-lg border border-slate-200 bg-white text-xs"></select>
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-500 mb-0.5">Payment</label>
+              <select id="mapColPay" class="import-col-map w-full px-2 py-1 rounded-lg border border-slate-200 bg-white text-xs"></select>
+            </div>
+          </div>
+        </div>
+        <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+          <input id="importFinSkipDupes" type="checkbox" checked class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+          <span>Skip exact duplicates (same date, description &amp; amount)</span>
+        </label>
+        <div id="importFinPreview" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">Paste rows or choose a file to preview</div>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" data-close="modalImportFinances" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</button>
+        <button id="btnConfirmImportFin" type="button" disabled class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-medium transition-colors">Import Transactions</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Service History Modal -->
+  <div id="modalExportService" class="fixed inset-0 z-40 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900">Export Service History</h3>
+        <button data-close="modalExportService" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Motorbikes to include</label>
+        <select id="srvExportScope" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+          <option value="selected">Current Motorbike Only</option>
+          <option value="all">All Motorbikes</option>
+        </select>
+      </div>
+      <div class="space-y-2 pt-1">
+        <button id="btnSrvExportSheets" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium transition-colors">
+          <i data-lucide="sheet" class="w-4 h-4"></i> Export to Google Sheets (Copy &amp; Open)
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btnSrvExportExcel" type="button" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-medium transition-colors">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i> Excel (.xlsx)
+          </button>
+          <button id="btnSrvExportCsv" type="button" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-medium transition-colors">
+            <i data-lucide="download" class="w-4 h-4 text-slate-500"></i> CSV (.csv)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Receipt Viewer Modal -->
+  <div id="modalReceiptView" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="receiptViewTitle" class="text-base font-bold text-slate-900 truncate">Attached Receipt</h3>
+        <button data-close="modalReceiptView" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="max-h-[65vh] overflow-auto rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-center p-2">
+        <img id="receiptViewImg" src="" alt="Attached receipt" class="max-w-full h-auto rounded-lg" />
+      </div>
+      <div class="flex justify-end gap-2">
+        <a id="btnDownloadReceipt" href="#" download="receipt.jpg" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-medium">
+          <i data-lucide="download" class="w-4 h-4"></i> Download
+        </a>
+        <button type="button" data-close="modalReceiptView" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal (Replaces native confirm) -->
+  <div id="modalConfirm" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <h3 id="confirmTitle" class="text-base font-bold text-slate-900">Confirm Action</h3>
+      <p id="confirmBody" class="text-sm text-slate-600">Are you sure?</p>
+      <div class="flex justify-end gap-2">
+        <button id="btnConfirmCancel" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</button>
+        <button id="btnConfirmOk" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== STATE & SAMPLE DATA ====================
+    const STORAGE_KEY = 'motoledger_state_v2';
+
+    const EXPENSE_CATEGORIES = ['Food', 'Shopping', 'Bills', 'Entertainment', 'Bike', 'Transport', 'Others'];
+    const INCOME_CATEGORIES = ['Salary', 'PayNow', 'Others'];
+    const PAYMENT_METHODS = ['Maribank', 'CIMB', 'DBS', 'Cash', 'Others'];
+
+    function getDefaultState() {
+      return {
+        settings: {
+          currency: 'S$',
+          unit: 'km',
+          monthlyBudget: 2800,
+          theme: 'system'
+        },
+        activeTab: 'dashboard',
+        selectedBikeId: 'bike_1',
+        bikes: [
+          { id: 'bike_1', name: 'Yamaha MT-07', type: 'Sport / Naked', odometer: 12450, purchasePrice: 18500 },
+          { id: 'bike_2', name: 'Honda ADV 160', type: 'Scooter / Maxi-Scooter', odometer: 6820, purchasePrice: 13200 }
+        ],
+        tasks: [
+          { id: 'task_1', bikeId: 'bike_1', component: 'Chain Clean, Lube & Tension', intervalKm: 600, lastServiceKm: 11880 },
+          { id: 'task_2', bikeId: 'bike_1', component: 'Engine Oil & Oil Filter', intervalKm: 5000, lastServiceKm: 8200 },
+          { id: 'task_3', bikeId: 'bike_1', component: 'Brake Pads & Fluid Check', intervalKm: 10000, lastServiceKm: 4000 },
+          { id: 'task_4', bikeId: 'bike_1', component: 'Michelin Road 6 Tires', intervalKm: 12000, lastServiceKm: 0 },
+          { id: 'task_5', bikeId: 'bike_2', component: 'Engine & Gear Oil Change', intervalKm: 3000, lastServiceKm: 3750 },
+          { id: 'task_6', bikeId: 'bike_2', component: 'CVT Belt & Rollers Inspection', intervalKm: 10000, lastServiceKm: 0 }
+        ],
+        maintenanceLogs: [
+          { id: 'log_1', bikeId: 'bike_1', taskId: 'task_1', title: 'Chain Clean, Lube & Tension Check', date: '2026-12-03', odometer: 11880, cost: 0, by: 'DIY', txId: null },
+          { id: 'log_2', bikeId: 'bike_1', taskId: 'task_2', title: 'Motul 7100 10W-40 & OEM Filter', date: '2026-10-18', odometer: 8200, cost: 115, by: 'Workshop', txId: 'tx_4' },
+          { id: 'log_3', bikeId: 'bike_2', taskId: 'task_5', title: 'Scooter Engine & Final Gear Oil', date: '2026-11-22', odometer: 3750, cost: 48, by: 'Workshop', txId: 'tx_6' }
+        ],
+        fuelLogs: [
+          { id: 'fuel_0a', bikeId: 'bike_1', date: '2026-08-18', odometer: 11380, liters: 11.2, cost: 31.20, fullTank: true, station: 'Shell 98', txId: null },
+          { id: 'fuel_0b', bikeId: 'bike_1', date: '2026-10-05', odometer: 11650, liters: 11.6, cost: 32.80, fullTank: true, station: 'Esso 98', txId: null },
+          { id: 'fuel_0c', bikeId: 'bike_1', date: '2026-11-02', odometer: 11920, liters: 11.3, cost: 31.90, fullTank: true, station: 'SPC 95', txId: null },
+          { id: 'fuel_1', bikeId: 'bike_1', date: '2026-11-28', odometer: 12180, liters: 11.4, cost: 32.40, fullTank: true, station: 'Shell 98', txId: null },
+          { id: 'fuel_2', bikeId: 'bike_1', date: '2026-12-08', odometer: 12450, liters: 11.8, cost: 33.60, fullTank: true, station: 'SPC 95', txId: 'tx_11' },
+          { id: 'fuel_3a', bikeId: 'bike_2', date: '2026-10-12', odometer: 6150, liters: 6.1, cost: 17.00, fullTank: true, station: 'SPC 95', txId: null },
+          { id: 'fuel_3b', bikeId: 'bike_2', date: '2026-11-08', odometer: 6380, liters: 6.0, cost: 16.80, fullTank: true, station: 'Shell 95', txId: null },
+          { id: 'fuel_3', bikeId: 'bike_2', date: '2026-12-01', odometer: 6600, liters: 6.2, cost: 17.40, fullTank: true, station: 'Esso 95', txId: null },
+          { id: 'fuel_4', bikeId: 'bike_2', date: '2026-12-10', odometer: 6820, liters: 5.8, cost: 16.30, fullTank: true, station: 'Shell 95', txId: 'tx_12' }
+        ],
+        transactions: [
+          { id: 'tx_1', type: 'income', category: 'Salary', paymentMethod: 'DBS', amount: 5400, date: '2026-12-01', description: 'December Salary', bikeId: '' },
+          { id: 'tx_2', type: 'expense', category: 'Bills', paymentMethod: 'DBS', amount: 1450, date: '2026-12-02', description: 'Monthly Rent & Utilities', bikeId: '' },
+          { id: 'tx_3', type: 'expense', category: 'Food', paymentMethod: 'Maribank', amount: 215.40, date: '2026-12-05', description: 'Weekly Groceries', bikeId: '' },
+          { id: 'tx_4', type: 'expense', category: 'Bike', paymentMethod: 'CIMB', amount: 115, date: '2026-10-18', description: 'Motul 7100 Oil & Filter Change', bikeId: 'bike_1' },
+          { id: 'tx_5', type: 'expense', category: 'Bike', paymentMethod: 'DBS', amount: 245, date: '2026-11-10', description: 'Michelin Road 6 Rear Tire', bikeId: 'bike_1' },
+          { id: 'tx_6', type: 'expense', category: 'Bike', paymentMethod: 'Cash', amount: 48, date: '2026-11-22', description: 'ADV 160 Engine & Gear Oil', bikeId: 'bike_2' },
+          { id: 'tx_7', type: 'income', category: 'Salary', paymentMethod: 'DBS', amount: 5400, date: '2026-11-01', description: 'November Salary', bikeId: '' },
+          { id: 'tx_8', type: 'expense', category: 'Bills', paymentMethod: 'DBS', amount: 1440, date: '2026-11-02', description: 'Monthly Rent & Utilities', bikeId: '' },
+          { id: 'tx_9', type: 'expense', category: 'Food', paymentMethod: 'Maribank', amount: 64.50, date: '2026-12-11', description: 'Dinner with friends', bikeId: '' },
+          { id: 'tx_10', type: 'expense', category: 'Shopping', paymentMethod: 'CIMB', amount: 128, date: '2026-12-12', description: 'Alpinestars Riding Gloves', bikeId: 'bike_1' },
+          { id: 'tx_11', type: 'expense', category: 'Bike', paymentMethod: 'DBS', amount: 33.60, date: '2026-12-08', description: 'Fuel: SPC 95 (11.8 L)', bikeId: 'bike_1' },
+          { id: 'tx_12', type: 'expense', category: 'Bike', paymentMethod: 'Maribank', amount: 16.30, date: '2026-12-10', description: 'Fuel: Shell 95 (5.8 L)', bikeId: 'bike_2' }
+        ]
+      };
+    }
+
+    let state = loadState();
+    let cashFlowChart = null;
+    let categoryChart = null;
+    let fuelChart = null;
+    let fuelChartRange = '3m';
+    let catChartRange = 'month';
+    let confirmCallback = null;
+    let currentTxType = 'expense';
+    let pendingTxReceipt = '';
+    let pendingSrvReceipt = '';
+    let pendingFuelReceipt = '';
+
+    function compressReceiptImage(file, maxWidth = 1000, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const w = Math.round(img.width * scale);
+            const h = Math.round(img.height * scale);
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function openReceiptModal(title, dataUrl) {
+      document.getElementById('receiptViewTitle').textContent = title || 'Attached Receipt';
+      document.getElementById('receiptViewImg').src = dataUrl;
+      document.getElementById('btnDownloadReceipt').href = dataUrl;
+      openModal('modalReceiptView');
+    }
+
+    function saveReceiptForRecord() {
+      return '';
+    }
+
+    function purgeStoredReceipts() {
+      let changed = false;
+      for (const list of [state.transactions, state.maintenanceLogs, state.fuelLogs || []]) {
+        for (const item of list) {
+          if (item && (item.receiptImage || item.receiptId)) {
+            delete item.receiptImage;
+            delete item.receiptId;
+            changed = true;
+          }
+        }
+      }
+      if (changed) saveState();
+      try {
+        if (typeof indexedDB !== 'undefined') indexedDB.deleteDatabase('PersonalHubReceiptsDB');
+      } catch {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.bikes) && Array.isArray(parsed.transactions)) {
+            if (!Array.isArray(parsed.fuelLogs)) parsed.fuelLogs = [];
+            return parsed;
+          }
+        }
+      } catch (e) {
+        // Fallback to in-memory default
+      }
+      return getDefaultState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
+    // ==================== HELPERS ====================
+    function fmtMoney(val) {
+      const num = Number(val) || 0;
+      const abs = Math.abs(num).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return (num < 0 ? '-' : '') + state.settings.currency + abs;
+    }
+
+    function fmtDist(val) {
+      return `${(Number(val) || 0).toLocaleString()} ${state.settings.unit}`;
+    }
+
+    function uid(prefix) {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    }
+
+    function todayISO() {
+      const d = new Date();
+      return d.toISOString().slice(0, 10);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      t.classList.remove('hidden');
+      t.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        t.classList.add('hidden');
+        t.classList.remove('flex');
+      }, 2600);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function askConfirm(title, body, onOk) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmBody').textContent = body;
+      confirmCallback = onOk;
+      openModal('modalConfirm');
+    }
+
+    function getTaskStatus(task, bike) {
+      const odo = bike ? bike.odometer : 0;
+      const used = Math.max(0, odo - task.lastServiceKm);
+      const pct = task.intervalKm > 0 ? Math.round((used / task.intervalKm) * 100) : 0;
+      const remaining = task.intervalKm - used;
+      let status = 'OK';
+      if (pct >= 100) status = 'Overdue';
+      else if (pct >= 85) status = 'Due Soon';
+      return { used, pct, remaining, status };
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      saveState();
+      ['dashboard', 'finances', 'garage'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('text-slate-900', active);
+        btn.classList.toggle('shadow-sm', active);
+        btn.classList.toggle('text-slate-600', !active);
+      });
+      renderAll();
+    }
+
+    // ==================== RENDERING ====================
+    function renderAll() {
+      renderDashboard();
+      renderFinances();
+      renderGarage();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderDashboard() {
+      const txs = state.transactions;
+      const totalIncome = txs.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+      const totalExpense = txs.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+      const net = totalIncome - totalExpense;
+
+      const curMonth = todayISO().slice(0, 7);
+      const monthExpenses = txs.filter(t => t.type === 'expense' && t.date.startsWith(curMonth)).reduce((s, t) => s + t.amount, 0);
+      const monthIncome = txs.filter(t => t.type === 'income' && t.date.startsWith(curMonth)).reduce((s, t) => s + t.amount, 0);
+      const monthNet = monthIncome - monthExpenses;
+
+      const isBikeTx = t => t.type === 'expense' && (t.bikeId || t.category.startsWith('Motorbike') || t.category.startsWith('Bike'));
+      const monthBikeSpend = txs.filter(t => isBikeTx(t) && t.date.startsWith(curMonth)).reduce((s, t) => s + t.amount, 0);
+      const totalBikeSpend = txs.filter(isBikeTx).reduce((s, t) => s + t.amount, 0);
+      const bikePct = monthExpenses > 0 ? Math.round((monthBikeSpend / monthExpenses) * 100) : 0;
+
+      document.getElementById('kpiMonthIncome').textContent = fmtMoney(monthIncome);
+      document.getElementById('kpiIncomeSub').textContent = `This month • All-time: ${fmtMoney(totalIncome)}`;
+
+      document.getElementById('kpiNetBalance').textContent = fmtMoney(monthNet);
+      document.getElementById('kpiNetSub').textContent = `All-time balance: ${fmtMoney(net)}`;
+
+      const budget = state.settings.monthlyBudget || 1;
+      const budgetPct = Math.min(100, Math.round((monthExpenses / budget) * 100));
+      document.getElementById('kpiMonthSpend').textContent = fmtMoney(monthExpenses);
+      const bar = document.getElementById('kpiBudgetBar');
+      bar.style.width = `${budgetPct}%`;
+      bar.className = `h-1 rounded-full transition-all ${monthExpenses > budget ? 'bg-rose-600' : 'bg-rose-500'}`;
+      document.getElementById('kpiBudgetSub').textContent = `${budgetPct}% of ${fmtMoney(budget)} budget`;
+
+      document.getElementById('kpiBikeSpend').textContent = fmtMoney(monthBikeSpend);
+      document.getElementById('kpiBikeSpendSub').textContent = `${bikePct}% this month • All-time: ${fmtMoney(totalBikeSpend)}`;
+
+      const recentEl = document.getElementById('dashRecentTxList');
+      const sortedTx = [...txs].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+      if (sortedTx.length === 0) {
+        recentEl.innerHTML = `<div class="text-sm text-slate-500 py-6 text-center">No transactions recorded yet.</div>`;
+      } else {
+        recentEl.innerHTML = sortedTx.map(tx => {
+          const isInc = tx.type === 'income';
+          const bike = tx.bikeId ? state.bikes.find(b => b.id === tx.bikeId) : null;
+          return `
+            <div class="py-2.5 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="text-sm font-medium text-slate-900 truncate">${escapeHtml(tx.description)}</div>
+                <div class="text-xs text-slate-500">${tx.date} &bull; ${escapeHtml(tx.category)}${bike ? ` &bull; ${escapeHtml(bike.name)}` : ''}</div>
+              </div>
+              <div class="text-sm font-semibold tabular-nums shrink-0 ${isInc ? 'text-emerald-600' : 'text-slate-900'}">
+                ${isInc ? '+' : '-'}${fmtMoney(tx.amount)}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      renderCharts();
+    }
+
+    function renderCharts() {
+      if (typeof Chart === 'undefined') return;
+
+      const monthsSet = new Set(state.transactions.map(t => t.date.slice(0, 7)));
+      monthsSet.add(todayISO().slice(0, 7));
+      const months = Array.from(monthsSet).sort().slice(-6);
+
+      const incomeData = months.map(m => state.transactions.filter(t => t.type === 'income' && t.date.startsWith(m)).reduce((s, t) => s + t.amount, 0));
+      const generalExpData = months.map(m => state.transactions.filter(t => t.type === 'expense' && !t.bikeId && !(t.category.startsWith('Motorbike') || t.category.startsWith('Bike')) && t.date.startsWith(m)).reduce((s, t) => s + t.amount, 0));
+      const bikeExpData = months.map(m => state.transactions.filter(t => t.type === 'expense' && (t.bikeId || (t.category.startsWith('Motorbike') || t.category.startsWith('Bike'))) && t.date.startsWith(m)).reduce((s, t) => s + t.amount, 0));
+
+      const ctxFlow = document.getElementById('chartCashFlow').getContext('2d');
+      if (cashFlowChart) cashFlowChart.destroy();
+      cashFlowChart = new Chart(ctxFlow, {
+        type: 'bar',
+        data: {
+          labels: months,
+          datasets: [
+            { label: 'Income', data: incomeData, backgroundColor: '#10b981', borderRadius: 6 },
+            { label: 'General Expenses', data: generalExpData, backgroundColor: '#64748b', borderRadius: 6 },
+            { label: 'Motorbike Spend', data: bikeExpData, backgroundColor: '#f59e0b', borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { color: isDarkMode() ? '#cbd5e1' : '#475569', boxWidth: 12, usePointStyle: true } } },
+          scales: {
+            y: { beginAtZero: true, ticks: { color: isDarkMode() ? '#94a3b8' : '#64748b' }, grid: { color: isDarkMode() ? '#1e293b' : '#f1f5f9' } },
+            x: { ticks: { color: isDarkMode() ? '#94a3b8' : '#64748b' }, grid: { display: false } }
+          }
+        }
+      });
+
+      document.querySelectorAll('.cat-range-btn').forEach(btn => {
+        const active = btn.dataset.catRange === catChartRange;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('text-slate-900', active);
+        btn.classList.toggle('shadow-sm', active);
+        btn.classList.toggle('text-slate-600', !active);
+      });
+      const catSubEl = document.getElementById('catChartSub');
+      if (catSubEl) catSubEl.textContent = catChartRange === 'month' ? 'This month by category' : 'All recorded expenses by category';
+
+      const curMonth = todayISO().slice(0, 7);
+      const catTotals = {};
+      state.transactions.filter(t => t.type === 'expense' && (catChartRange === 'all' || t.date.startsWith(curMonth))).forEach(t => {
+        catTotals[t.category] = (catTotals[t.category] || 0) + t.amount;
+      });
+      const catLabels = Object.keys(catTotals);
+      const catValues = Object.values(catTotals);
+      const palette = ['#10b981', '#0ea5e9', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#64748b', '#14b8a6'];
+
+      const ctxCat = document.getElementById('chartCategories').getContext('2d');
+      if (categoryChart) categoryChart.destroy();
+      categoryChart = new Chart(ctxCat, {
+        type: 'doughnut',
+        data: {
+          labels: catLabels.length ? catLabels : ['No Expenses'],
+          datasets: [{
+            data: catValues.length ? catValues : [1],
+            backgroundColor: catValues.length ? catLabels.map((_, i) => palette[i % palette.length]) : ['#e2e8f0'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '64%',
+          plugins: { legend: { position: 'bottom', labels: { color: isDarkMode() ? '#cbd5e1' : '#475569', boxWidth: 10, usePointStyle: true, font: { size: 11 } } } }
+        }
+      });
+    }
+
+    function formatMonthLabel(ym) {
+      const [y, m] = ym.split('-').map(Number);
+      if (!y || !m) return ym;
+      return new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
+    }
+
+    function renderFinances() {
+      const curMonth = todayISO().slice(0, 7);
+      const monthSelect = document.getElementById('filterMonth');
+      const prevMonth = monthSelect.dataset.initialized ? monthSelect.value : curMonth;
+      const monthsSet = new Set(state.transactions.map(t => t.date.slice(0, 7)));
+      monthsSet.add(curMonth);
+      const months = Array.from(monthsSet).sort().reverse();
+      monthSelect.innerHTML = `<option value="all">All Months</option>` + months.map(m => `<option value="${m}">${formatMonthLabel(m)}</option>`).join('');
+      monthSelect.value = (prevMonth === 'all' || months.includes(prevMonth)) ? prevMonth : curMonth;
+      monthSelect.dataset.initialized = '1';
+
+      const catSelect = document.getElementById('filterCategory');
+      const curCat = catSelect.value;
+      const cats = Array.from(new Set([...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES, ...state.transactions.map(t => t.category)]));
+      catSelect.innerHTML = `<option value="all">All Categories</option>` + cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      if (cats.includes(curCat)) catSelect.value = curCat;
+
+      const paySelect = document.getElementById('filterPayment');
+      const curPay = paySelect.value;
+      paySelect.innerHTML = `<option value="all">All Payment Methods</option>` + PAYMENT_METHODS.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+      if (PAYMENT_METHODS.includes(curPay)) paySelect.value = curPay;
+
+      const bikeSelect = document.getElementById('filterBike');
+      const curBike = bikeSelect.value;
+      bikeSelect.innerHTML = `<option value="all">All Motorbikes &amp; General</option><option value="bike_only">Any Motorbike Linked</option>` +
+        state.bikes.map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('');
+      if (['all', 'bike_only', ...state.bikes.map(b => b.id)].includes(curBike)) bikeSelect.value = curBike;
+
+      const q = document.getElementById('filterSearch').value.trim().toLowerCase();
+      const fMonth = monthSelect.value;
+      const fType = document.getElementById('filterType').value;
+      const fCat = catSelect.value;
+      const fPay = paySelect.value;
+      const fBike = bikeSelect.value;
+
+      const activeExtraCount = [fType !== 'all', fCat !== 'all', fPay !== 'all', fBike !== 'all'].filter(Boolean).length;
+      const badgeEl = document.getElementById('finFilterBadge');
+      if (badgeEl) {
+        badgeEl.textContent = String(activeExtraCount);
+        badgeEl.classList.toggle('hidden', activeExtraCount === 0);
+      }
+
+      const filtered = state.transactions.filter(t => {
+        if (fMonth !== 'all' && !t.date.startsWith(fMonth)) return false;
+        if (fType !== 'all' && t.type !== fType) return false;
+        if (fCat !== 'all' && t.category !== fCat) return false;
+        if (fPay !== 'all' && (t.paymentMethod || 'Others') !== fPay) return false;
+        if (fBike === 'bike_only' && !t.bikeId) return false;
+        if (fBike !== 'all' && fBike !== 'bike_only' && t.bikeId !== fBike) return false;
+        if (q && !t.description.toLowerCase().includes(q) && !t.category.toLowerCase().includes(q) && !(t.paymentMethod || '').toLowerCase().includes(q)) return false;
+        return true;
+      }).sort((a, b) => b.date.localeCompare(a.date));
+
+      const inc = filtered.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+      const exp = filtered.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+      document.getElementById('finSumIncome').textContent = fmtMoney(inc);
+      document.getElementById('finSumExpense').textContent = fmtMoney(exp);
+      document.getElementById('finSumNet').textContent = fmtMoney(inc - exp);
+
+      const tbody = document.getElementById('finTableBody');
+      const empty = document.getElementById('finEmptyState');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+      } else {
+        empty.classList.add('hidden');
+        tbody.innerHTML = filtered.map(tx => {
+          const isInc = tx.type === 'income';
+          const bike = tx.bikeId ? state.bikes.find(b => b.id === tx.bikeId) : null;
+          return `
+            <tr class="hover:bg-slate-50/80 transition-colors">
+              <td class="py-3 px-4 text-slate-500 tabular-nums whitespace-nowrap">${tx.date}</td>
+              <td class="py-3 px-4 font-medium text-slate-900">${escapeHtml(tx.description)}</td>
+              <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 whitespace-nowrap">${escapeHtml(tx.category)}</span></td>
+              <td class="py-3 px-4 text-slate-600 whitespace-nowrap">${escapeHtml(tx.paymentMethod || 'Others')}</td>
+              <td class="py-3 px-4 text-slate-500 whitespace-nowrap">${bike ? escapeHtml(bike.name) : '—'}</td>
+              <td class="py-3 px-4 text-right font-semibold tabular-nums whitespace-nowrap ${isInc ? 'text-emerald-600' : 'text-slate-900'}">${isInc ? '+' : '-'}${fmtMoney(tx.amount)}</td>
+              <td class="py-3 px-4 text-right whitespace-nowrap">
+                <button onclick="openEditTx('${tx.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100" title="Edit"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                <button onclick="deleteTx('${tx.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderGarage() {
+      const cardsEl = document.getElementById('garageBikeCards');
+      const detailEl = document.getElementById('garageDetailPanel');
+
+      if (state.bikes.length === 0) {
+        cardsEl.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-slate-500 text-sm">No motorbikes in your garage yet. Click "+ Add Motorbike" to get started.</div>`;
+        detailEl.classList.add('hidden');
+        return;
+      }
+
+      if (!state.bikes.some(b => b.id === state.selectedBikeId)) {
+        state.selectedBikeId = state.bikes[0].id;
+      }
+      detailEl.classList.remove('hidden');
+
+      cardsEl.innerHTML = state.bikes.map(bike => {
+        const selected = bike.id === state.selectedBikeId;
+        const bikeTasks = state.tasks.filter(t => t.bikeId === bike.id);
+        const alerts = bikeTasks.filter(t => getTaskStatus(t, bike).status !== 'OK').length;
+        return `
+          <button onclick="selectBike('${bike.id}')" class="text-left p-4 rounded-2xl border transition-all ${selected ? 'bg-emerald-50/60 border-emerald-500 ring-2 ring-emerald-500/20 shadow-sm' : 'bg-white border-slate-200 hover:border-slate-300'}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-slate-900 truncate">${escapeHtml(bike.name)}</span>
+              ${alerts > 0 ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700 shrink-0">${alerts} alert${alerts > 1 ? 's' : ''}</span>` : `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-100 text-emerald-700 shrink-0">Healthy</span>`}
+            </div>
+            <div class="text-xs text-slate-500 mt-1">${escapeHtml(bike.type)} &bull; <span class="font-medium text-slate-700 tabular-nums">${fmtDist(bike.odometer)}</span></div>
+          </button>
+        `;
+      }).join('');
+
+      const bike = state.bikes.find(b => b.id === state.selectedBikeId);
+      const maintCost = state.maintenanceLogs.filter(l => l.bikeId === bike.id).reduce((s, l) => s + l.cost, 0);
+      const gearCost = state.transactions.filter(t => t.type === 'expense' && t.bikeId === bike.id).reduce((s, t) => s + t.amount, 0);
+      const totalBikeCost = Math.max(maintCost, gearCost);
+      const costPerDist = bike.odometer > 0 ? (totalBikeCost / bike.odometer) : 0;
+
+      document.getElementById('selectedBikeName').textContent = bike.name;
+      document.getElementById('selectedBikeType').textContent = bike.type;
+      document.getElementById('selectedBikeStats').textContent =
+        `Odometer: ${fmtDist(bike.odometer)} • Logged Spend: ${fmtMoney(totalBikeCost)} (${state.settings.currency}${costPerDist.toFixed(2)}/${state.settings.unit})`;
+
+      const taskGrid = document.getElementById('garageTaskGrid');
+      const bikeTasks = state.tasks.filter(t => t.bikeId === bike.id);
+      if (bikeTasks.length === 0) {
+        taskGrid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center text-slate-500 text-sm">No component intervals tracked for this bike. Click "+ Add Component" to add one.</div>`;
+      } else {
+        taskGrid.innerHTML = bikeTasks.map(task => {
+          const st = getTaskStatus(task, bike);
+          const badgeCls = st.status === 'Overdue' ? 'bg-rose-100 text-rose-700' :
+                           st.status === 'Due Soon' ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700';
+          const barCls = st.status === 'Overdue' ? 'bg-rose-500' :
+                         st.status === 'Due Soon' ? 'bg-amber-500' : 'bg-emerald-500';
+          const remText = st.remaining >= 0 ? `${fmtDist(st.remaining)} remaining` : `${fmtDist(Math.abs(st.remaining))} overdue`;
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="font-semibold text-slate-900">${escapeHtml(task.component)}</div>
+                    <div class="text-xs text-slate-500 mt-0.5 tabular-nums">Every ${fmtDist(task.intervalKm)} &bull; Last at ${fmtDist(task.lastServiceKm)}</div>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ${badgeCls}">${st.status} (${st.pct}%)</span>
+                </div>
+                <div class="mt-3 w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                  <div class="${barCls} h-2 rounded-full transition-all" style="width: ${Math.min(100, st.pct)}%"></div>
+                </div>
+                <div class="mt-1.5 flex items-center justify-between text-xs text-slate-500 tabular-nums">
+                  <span>Used: ${fmtDist(st.used)}</span>
+                  <span class="${st.remaining < 0 ? 'text-rose-600 font-medium' : ''}">${remText}</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                <button onclick="deleteTask('${task.id}')" class="text-xs text-slate-400 hover:text-rose-600 font-medium">Remove</button>
+                <button onclick="openServiceModal('${bike.id}', '${task.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition-colors">
+                  Mark Serviced
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      renderFuelSection(bike);
+
+      const logs = state.maintenanceLogs.filter(l => l.bikeId === bike.id).sort((a, b) => b.date.localeCompare(a.date));
+      const srvBody = document.getElementById('garageServiceBody');
+      const srvEmpty = document.getElementById('garageServiceEmpty');
+      if (logs.length === 0) {
+        srvBody.innerHTML = '';
+        srvEmpty.classList.remove('hidden');
+      } else {
+        srvEmpty.classList.add('hidden');
+        srvBody.innerHTML = logs.map(log => `
+          <tr class="hover:bg-slate-50/80">
+            <td class="py-3 px-4 text-slate-500 tabular-nums whitespace-nowrap">${log.date}</td>
+            <td class="py-3 px-4 font-medium text-slate-900">${escapeHtml(log.title)}</td>
+            <td class="py-3 px-4 text-slate-600 tabular-nums whitespace-nowrap">${fmtDist(log.odometer)}</td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full text-xs bg-slate-100 text-slate-700">${escapeHtml(log.by)}</span></td>
+            <td class="py-3 px-4 text-right font-semibold tabular-nums whitespace-nowrap">${fmtMoney(log.cost)}</td>
+            <td class="py-3 px-4 text-right whitespace-nowrap">
+              <button onclick="deleteServiceLog('${log.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    // ==================== ACTIONS & MODALS ====================
+    function selectBike(id) {
+      state.selectedBikeId = id;
+      saveState();
+      renderGarage();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function setTxType(type) {
+      currentTxType = type;
+      document.querySelectorAll('.tx-type-btn').forEach(btn => {
+        const active = btn.dataset.txType === type;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('text-slate-900', active);
+        btn.classList.toggle('shadow-sm', active);
+        btn.classList.toggle('text-slate-500', !active);
+      });
+      const catSel = document.getElementById('txCategory');
+      const cats = type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+      catSel.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+    }
+
+    function populateTxPaymentMethods(selected = 'DBS') {
+      const sel = document.getElementById('txPaymentMethod');
+      sel.innerHTML = PAYMENT_METHODS.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+      sel.value = PAYMENT_METHODS.includes(selected) ? selected : 'Others';
+    }
+
+    function openAddTxModal() {
+      document.getElementById('modalTxTitle').textContent = 'Add Transaction';
+      document.getElementById('txId').value = '';
+      document.getElementById('txAmount').value = '';
+      document.getElementById('txDate').value = todayISO();
+      document.getElementById('txDesc').value = '';
+      setTxType('expense');
+      populateTxPaymentMethods('DBS');
+      const bikeSel = document.getElementById('txBikeId');
+      bikeSel.innerHTML = `<option value="">None (General)</option>` + state.bikes.map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('');
+      openModal('modalTx');
+    }
+
+    function openEditTx(id) {
+      const tx = state.transactions.find(t => t.id === id);
+      if (!tx) return;
+      document.getElementById('modalTxTitle').textContent = 'Edit Transaction';
+      document.getElementById('txId').value = tx.id;
+      setTxType(tx.type);
+      document.getElementById('txAmount').value = tx.amount;
+      document.getElementById('txDate').value = tx.date;
+      document.getElementById('txDesc').value = tx.description;
+      document.getElementById('txCategory').value = tx.category;
+      populateTxPaymentMethods(tx.paymentMethod || 'Others');
+      const bikeSel = document.getElementById('txBikeId');
+      bikeSel.innerHTML = `<option value="">None (General)</option>` + state.bikes.map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('');
+      bikeSel.value = tx.bikeId || '';
+      openModal('modalTx');
+    }
+
+    function deleteTx(id) {
+      askConfirm('Delete Transaction', 'Remove this transaction from your ledger?', () => {
+        state.transactions = state.transactions.filter(t => t.id !== id);
+        saveState();
+        renderAll();
+        showToast('Transaction deleted');
+      });
+    }
+
+    function openServiceModal(bikeId = '', taskId = '') {
+      if (state.bikes.length === 0) {
+        showToast('Add a motorbike first in Motorbike Garage');
+        switchTab('garage');
+        return;
+      }
+      const bSel = document.getElementById('srvBikeId');
+      bSel.innerHTML = state.bikes.map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('');
+      bSel.value = bikeId && state.bikes.some(b => b.id === bikeId) ? bikeId : (state.selectedBikeId || state.bikes[0].id);
+
+      populateServiceTasks(bSel.value, taskId);
+      document.getElementById('srvDate').value = todayISO();
+      const bike = state.bikes.find(b => b.id === bSel.value);
+      document.getElementById('srvOdo').value = bike ? bike.odometer : 0;
+      document.getElementById('srvCost').value = '0';
+      document.getElementById('srvSyncFinance').checked = true;
+      openModal('modalService');
+    }
+
+    function populateServiceTasks(bikeId, selectedTaskId = '') {
+      const tSel = document.getElementById('srvTaskId');
+      const tasks = state.tasks.filter(t => t.bikeId === bikeId);
+      tSel.innerHTML = `<option value="">Custom / General Service</option>` + tasks.map(t => `<option value="${t.id}">${escapeHtml(t.component)}</option>`).join('');
+      if (selectedTaskId && tasks.some(t => t.id === selectedTaskId)) {
+        tSel.value = selectedTaskId;
+        const t = tasks.find(x => x.id === selectedTaskId);
+        document.getElementById('srvTitle').value = t.component;
+      } else {
+        document.getElementById('srvTitle').value = '';
+      }
+    }
+
+    function deleteServiceLog(id) {
+      askConfirm('Delete Service Log', 'Remove this maintenance log entry?', () => {
+        state.maintenanceLogs = state.maintenanceLogs.filter(l => l.id !== id);
+        saveState();
+        renderAll();
+        showToast('Service log removed');
+      });
+    }
+
+    function deleteTask(id) {
+      askConfirm('Remove Component', 'Stop tracking this maintenance interval?', () => {
+        state.tasks = state.tasks.filter(t => t.id !== id);
+        saveState();
+        renderAll();
+        showToast('Component removed');
+      });
+    }
+
+    function openBikeModal(editBike = null) {
+      document.getElementById('modalBikeTitle').textContent = editBike ? 'Edit Motorbike' : 'Add Motorbike';
+      document.getElementById('bikeEditId').value = editBike ? editBike.id : '';
+      document.getElementById('bikeName').value = editBike ? editBike.name : '';
+      document.getElementById('bikeType').value = editBike ? editBike.type : 'Road';
+      document.getElementById('bikeOdo').value = editBike ? editBike.odometer : 0;
+      document.getElementById('bikePrice').value = editBike ? (editBike.purchasePrice || 0) : 0;
+      document.getElementById('btnDeleteBike').classList.toggle('hidden', !editBike);
+      openModal('modalBike');
+    }
+
+    function renderFuelSection(bike) {
+      const logsAsc = (state.fuelLogs || [])
+        .filter(f => f.bikeId === bike.id)
+        .sort((a, b) => (a.odometer - b.odometer) || a.date.localeCompare(b.date));
+
+      let totalDist = 0;
+      let totalLitersForEcon = 0;
+      const econMap = {};
+      for (let i = 1; i < logsAsc.length; i++) {
+        const prev = logsAsc[i - 1];
+        const cur = logsAsc[i];
+        const dist = cur.odometer - prev.odometer;
+        if (dist > 0 && cur.liters > 0 && cur.fullTank !== false && prev.fullTank !== false) {
+          econMap[cur.id] = dist / cur.liters;
+          totalDist += dist;
+          totalLitersForEcon += cur.liters;
+        }
+      }
+
+      const totalFuelSpend = logsAsc.reduce((s, f) => s + (f.cost || 0), 0);
+      const avgKmL = totalLitersForEcon > 0 ? (totalDist / totalLitersForEcon) : 0;
+      const lPer100 = avgKmL > 0 ? (100 / avgKmL) : 0;
+      const last = logsAsc.length ? logsAsc[logsAsc.length - 1] : null;
+
+      document.getElementById('fuelKpiAvg').textContent = avgKmL > 0 ? `${avgKmL.toFixed(1)} ${state.settings.unit}/L` : '—';
+      document.getElementById('fuelKpiL100').textContent = lPer100 > 0 ? `${lPer100.toFixed(1)} L/100${state.settings.unit}` : '—';
+      document.getElementById('fuelKpiSpend').textContent = fmtMoney(totalFuelSpend);
+      document.getElementById('fuelKpiLast').textContent = last ? `${last.liters.toFixed(3)} L (${last.date})` : '—';
+
+      renderFuelChart(logsAsc, econMap);
+
+      const logsDesc = [...logsAsc].reverse();
+      const tbody = document.getElementById('garageFuelBody');
+      const empty = document.getElementById('garageFuelEmpty');
+      if (logsDesc.length === 0) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+      } else {
+        empty.classList.add('hidden');
+        tbody.innerHTML = logsDesc.map(f => {
+          const econ = econMap[f.id];
+          return `
+            <tr class="hover:bg-slate-50/80">
+              <td class="py-3 px-4 text-slate-500 tabular-nums whitespace-nowrap">${f.date}</td>
+              <td class="py-3 px-4 font-medium text-slate-900">
+                ${escapeHtml(f.station || 'Fuel Fill-Up')}
+                ${f.country === 'MY' ? '<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-800">MY</span>' : ''}
+              </td>
+              <td class="py-3 px-4 text-slate-600 tabular-nums whitespace-nowrap">${fmtDist(f.odometer)}</td>
+              <td class="py-3 px-4 text-right tabular-nums whitespace-nowrap">${f.liters.toFixed(3)} L</td>
+              <td class="py-3 px-4 text-right tabular-nums whitespace-nowrap text-emerald-600 font-medium">${econ ? econ.toFixed(1) + ' ' + state.settings.unit + '/L' : '—'}</td>
+              <td class="py-3 px-4 text-right font-semibold tabular-nums whitespace-nowrap">
+                <div>${fmtMoney(f.cost)}</div>
+                ${f.originalCurrency === 'MYR' && f.originalCost ? `<div class="text-[11px] font-normal text-slate-500">RM ${Number(f.originalCost).toFixed(2)}</div>` : ''}
+              </td>
+              <td class="py-3 px-4 text-right whitespace-nowrap">
+                <button onclick="openEditFuelModal('${f.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100" title="Edit"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                <button onclick="deleteFuelLog('${f.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderFuelChart(logsAsc, econMap) {
+      document.querySelectorAll('.fuel-range-btn').forEach(btn => {
+        const active = btn.dataset.fuelRange === fuelChartRange;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('text-slate-900', active);
+        btn.classList.toggle('shadow-sm', active);
+        btn.classList.toggle('text-slate-600', !active);
+      });
+
+      if (typeof Chart === 'undefined') return;
+      const canvas = document.getElementById('chartFuelEconomy');
+      if (!canvas) return;
+
+      const cutoff = new Date();
+      if (fuelChartRange === '1m') cutoff.setMonth(cutoff.getMonth() - 1);
+      else if (fuelChartRange === '3m') cutoff.setMonth(cutoff.getMonth() - 3);
+      else cutoff.setFullYear(cutoff.getFullYear() - 1);
+      const cutoffStr = cutoff.toISOString().slice(0, 10);
+
+      const points = logsAsc.filter(f => econMap[f.id] && f.date >= cutoffStr);
+      const labels = points.map(f => f.date);
+      const values = points.map(f => Number(econMap[f.id].toFixed(2)));
+
+      const ctx = canvas.getContext('2d');
+      if (fuelChart) fuelChart.destroy();
+      fuelChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels.length ? labels : ['No fill-ups in range'],
+          datasets: [{
+            label: `Economy (${state.settings.unit}/L)`,
+            data: values.length ? values : [0],
+            borderColor: '#f59e0b',
+            backgroundColor: 'rgba(245, 158, 11, 0.14)',
+            fill: true,
+            tension: 0.3,
+            pointRadius: values.length ? 4 : 0,
+            pointHoverRadius: 6,
+            borderWidth: 2.5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { color: isDarkMode() ? '#cbd5e1' : '#475569', boxWidth: 12, usePointStyle: true }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: false,
+              ticks: { color: isDarkMode() ? '#94a3b8' : '#64748b' },
+              grid: { color: isDarkMode() ? '#1e293b' : '#f1f5f9' }
+            },
+            x: {
+              ticks: { color: isDarkMode() ? '#94a3b8' : '#64748b' },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+    }
+
+    const STATIONS_BY_COUNTRY = {
+      SG: ['Shell', 'SPC', 'Esso', 'Caltex', 'Sinopec', 'Other'],
+      MY: ['Petronas', 'Shell', 'Petron', 'BHPetrol', 'Caltex', 'Other']
+    };
+
+    const RON_BY_COUNTRY_STATION = {
+      SG: {
+        Shell: ['RON 95 (FuelSave 95)', 'RON 98 (FuelSave 98)', 'V-Power (Premium 98)'],
+        SPC: ['RON 92 (Levo 92)', 'RON 95 (Levo 95)', 'RON 98 (Levo 98)'],
+        Esso: ['RON 92 (Synergy Regular)', 'RON 95 (Synergy Extra)', 'RON 98 (Synergy Supreme+)'],
+        Caltex: ['RON 92 (Techron Regular)', 'RON 95 (Techron Gold)', 'Premium 98 (Techron Platinum)'],
+        Sinopec: ['RON 95 (Sino Power 95)', 'RON 98 (Sino Power 98)', 'Sino X Power (Premium 98)'],
+        Other: ['RON 92', 'RON 95', 'RON 98', 'Premium']
+      },
+      MY: {
+        Petronas: ['RON 95 (Primax 95)', 'RON 97 (Primax 97)'],
+        Shell: ['RON 95 (FuelSave 95)', 'RON 97 (V-Power 97)', 'V-Power Racing (RON 100)'],
+        Petron: ['RON 95 (Blaze 95)', 'RON 97 (Blaze 97)', 'Blaze 100 (RON 100)'],
+        BHPetrol: ['RON 95 (Infiniti 95)', 'RON 97 (Infiniti 97)'],
+        Caltex: ['RON 95 (Techron 95)', 'RON 97 (Techron 97)'],
+        Other: ['RON 95', 'RON 97', 'RON 100']
+      }
+    };
+
+    function populateFuelStations(country) {
+      const sel = document.getElementById('fuelStationBrand');
+      const list = STATIONS_BY_COUNTRY[country] || STATIONS_BY_COUNTRY.SG;
+      sel.innerHTML = list.map(st => `<option value="${st}">${st}</option>`).join('');
+      populateFuelRons(country, sel.value);
+    }
+
+    function populateFuelRons(country, brand, selectedRon = '') {
+      const ronSel = document.getElementById('fuelRon');
+      const byCountry = RON_BY_COUNTRY_STATION[country] || RON_BY_COUNTRY_STATION.SG;
+      const list = byCountry[brand] || byCountry.Other;
+      ronSel.innerHTML = list.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');
+      if (selectedRon) {
+        const match = list.find(r => r.toLowerCase() === selectedRon.toLowerCase() || r.toLowerCase().includes(selectedRon.toLowerCase()));
+        if (match) ronSel.value = match;
+      }
+    }
+
+    async function fetchMyrToSgdRate(dateStr) {
+      const statusEl = document.getElementById('fuelFxStatus');
+      const rateEl = document.getElementById('fuelFxRate');
+      statusEl.textContent = `Fetching rate for ${dateStr}...`;
+      try {
+        let res = await fetch(`https://api.frankfurter.app/${dateStr}?from=MYR&to=SGD`);
+        let label = `Rate for ${dateStr}`;
+        if (!res.ok) {
+          res = await fetch('https://api.frankfurter.app/latest?from=MYR&to=SGD');
+          label = 'Latest market rate';
+        }
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.rates && data.rates.SGD) {
+            rateEl.value = Number(data.rates.SGD).toFixed(4);
+            statusEl.textContent = `${label} (${data.date || dateStr})`;
+            updateFuelPerLiter();
+            return;
+          }
+        }
+      } catch (e) {}
+      statusEl.textContent = 'Estimated rate (editable)';
+      updateFuelPerLiter();
+    }
+
+    function onFuelCountryChange() {
+      const country = document.getElementById('fuelCountry').value;
+      populateFuelStations(country);
+      const isMy = country === 'MY';
+      document.getElementById('fuelCostLabel').textContent = isMy ? 'Total Cost (MYR)' : 'Total Cost (SGD)';
+      document.getElementById('fuelMyrBox').classList.toggle('hidden', !isMy);
+      if (isMy) {
+        fetchMyrToSgdRate(document.getElementById('fuelDate').value || todayISO());
+      }
+      updateFuelPerLiter();
+    }
+
+    function openFuelModal(bikeId = '') {
+      if (state.bikes.length === 0) {
+        showToast('Add a motorbike first');
+        return;
+      }
+      document.getElementById('modalFuelTitle').textContent = 'Log Fuel Fill-Up';
+      document.getElementById('fuelScanStatus').textContent = 'Auto-fill station, RON, liters, date & total';
+      document.getElementById('fuelEditId').value = '';
+      const bSel = document.getElementById('fuelBikeId');
+      bSel.innerHTML = state.bikes.map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('');
+      bSel.value = bikeId && state.bikes.some(b => b.id === bikeId) ? bikeId : (state.selectedBikeId || state.bikes[0].id);
+      const bike = state.bikes.find(b => b.id === bSel.value);
+      document.getElementById('fuelCountry').value = 'SG';
+      document.getElementById('fuelDate').value = todayISO();
+      document.getElementById('fuelOdo').value = bike ? bike.odometer : 0;
+      document.getElementById('fuelLiters').value = '';
+      document.getElementById('fuelCost').value = '';
+      document.getElementById('fuelFullTank').checked = true;
+      document.getElementById('fuelSyncFinance').checked = true;
+      setPendingFuelReceipt('');
+      onFuelCountryChange();
+      openModal('modalFuel');
+    }
+
+    function openEditFuelModal(id) {
+      const f = (state.fuelLogs || []).find(x => x.id === id);
+      if (!f) return;
+      document.getElementById('modalFuelTitle').textContent = 'Edit Fuel Fill-Up';
+      document.getElementById('fuelEditId').value = f.id;
+      const bSel = document.getElementById('fuelBikeId');
+      bSel.innerHTML = state.bikes.map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('');
+      bSel.value = f.bikeId;
+
+      const country = f.country || 'SG';
+      document.getElementById('fuelCountry').value = country;
+      populateFuelStations(country);
+      const isMy = country === 'MY';
+      document.getElementById('fuelCostLabel').textContent = isMy ? 'Total Cost (MYR)' : 'Total Cost (SGD)';
+      document.getElementById('fuelMyrBox').classList.toggle('hidden', !isMy);
+
+      // Parse station brand & optional grade e.g. "Shell (RON 98)" or "Shell 98"
+      const rawStation = f.station || '';
+      const brandList = STATIONS_BY_COUNTRY[country] || STATIONS_BY_COUNTRY.SG;
+      const matchedBrand = brandList.find(b => rawStation.toLowerCase().startsWith(b.toLowerCase()));
+      if (matchedBrand) {
+        document.getElementById('fuelStationBrand').value = matchedBrand;
+        let rest = rawStation.slice(matchedBrand.length).trim();
+        if (rest.startsWith('(') && rest.endsWith(')')) rest = rest.slice(1, -1).trim();
+        populateFuelRons(country, matchedBrand, rest);
+      } else {
+        document.getElementById('fuelStationBrand').value = 'Other';
+        populateFuelRons(country, 'Other', rawStation);
+      }
+
+      document.getElementById('fuelDate').value = f.date;
+      document.getElementById('fuelOdo').value = f.odometer;
+      document.getElementById('fuelLiters').value = f.liters;
+      document.getElementById('fuelCost').value = (isMy && f.originalCost) ? f.originalCost : f.cost;
+      if (isMy) {
+        document.getElementById('fuelFxRate').value = Number(f.fxRate || 0.3).toFixed(4);
+        document.getElementById('fuelFxStatus').textContent = 'Saved rate (editable)';
+      }
+      document.getElementById('fuelFullTank').checked = f.fullTank !== false;
+      document.getElementById('fuelSyncFinance').checked = Boolean(f.txId);
+      setPendingFuelReceipt('');
+      updateFuelPerLiter();
+      openModal('modalFuel');
+    }
+
+    function deleteFuelLog(id) {
+      askConfirm('Delete Fuel Log', 'Remove this fuel fill-up entry?', () => {
+        state.fuelLogs = (state.fuelLogs || []).filter(f => f.id !== id);
+        saveState();
+        renderAll();
+        showToast('Fuel log removed');
+      });
+    }
+
+    function openTaskModal() {
+      if (state.bikes.length === 0) {
+        showToast('Add a motorbike first');
+        return;
+      }
+      const bSel = document.getElementById('taskBikeId');
+      bSel.innerHTML = state.bikes.map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('');
+      bSel.value = state.selectedBikeId || state.bikes[0].id;
+      const bike = state.bikes.find(b => b.id === bSel.value);
+      document.getElementById('taskEditId').value = '';
+      document.getElementById('taskName').value = '';
+      document.getElementById('taskInterval').value = '500';
+      document.getElementById('taskLastKm').value = bike ? bike.odometer : 0;
+      openModal('modalTask');
+    }
+
+    // ==================== EVENT LISTENERS ====================
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+    document.querySelectorAll('[data-goto]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.goto));
+    });
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.close));
+    });
+    document.querySelectorAll('.tx-type-btn').forEach(btn => {
+      btn.addEventListener('click', () => setTxType(btn.dataset.txType));
+    });
+
+    const menuAddRecords = document.getElementById('menuAddRecords');
+    const btnAddRecords = document.getElementById('btnAddRecords');
+    const subMenuAddService = document.getElementById('subMenuAddService');
+    const btnMenuAddService = document.getElementById('btnMenuAddService');
+    function closeAddRecordsMenu() {
+      menuAddRecords.classList.add('hidden');
+      subMenuAddService.classList.add('hidden');
+      btnAddRecords.setAttribute('aria-expanded', 'false');
+      btnMenuAddService.setAttribute('aria-expanded', 'false');
+    }
+    btnAddRecords.addEventListener('click', e => {
+      e.stopPropagation();
+      const willOpen = menuAddRecords.classList.contains('hidden');
+      menuAddRecords.classList.toggle('hidden', !willOpen);
+      if (!willOpen) subMenuAddService.classList.add('hidden');
+      btnAddRecords.setAttribute('aria-expanded', String(willOpen));
+    });
+    document.addEventListener('click', e => {
+      if (!document.getElementById('addRecordsWrapper').contains(e.target)) {
+        closeAddRecordsMenu();
+      }
+    });
+    document.getElementById('btnMenuAddTx').addEventListener('click', () => {
+      closeAddRecordsMenu();
+      openAddTxModal();
+    });
+    btnMenuAddService.addEventListener('click', e => {
+      e.stopPropagation();
+      const willOpen = subMenuAddService.classList.contains('hidden');
+      subMenuAddService.classList.toggle('hidden', !willOpen);
+      btnMenuAddService.setAttribute('aria-expanded', String(willOpen));
+    });
+    document.getElementById('btnSubLogFuel').addEventListener('click', () => {
+      closeAddRecordsMenu();
+      openFuelModal(state.selectedBikeId);
+    });
+    document.getElementById('btnSubLogMaint').addEventListener('click', () => {
+      closeAddRecordsMenu();
+      openServiceModal();
+    });
+
+    function setPendingFuelReceipt(dataUrl) {
+      pendingFuelReceipt = dataUrl || '';
+      const row = document.getElementById('fuelReceiptAttachedRow');
+      row.classList.toggle('hidden', !pendingFuelReceipt);
+      row.classList.toggle('flex', Boolean(pendingFuelReceipt));
+    }
+
+
+
+    document.getElementById('btnFuelReceiptPreview').addEventListener('click', () => {
+      if (pendingFuelReceipt) openReceiptModal('Fuel Receipt Preview', pendingFuelReceipt);
+    });
+    document.getElementById('btnFuelReceiptClear').addEventListener('click', () => setPendingFuelReceipt(''));
+
+    document.getElementById('btnAddTxFin').addEventListener('click', openAddTxModal);
+    document.getElementById('txAmount').addEventListener('input', e => {
+      let v = e.target.value.replace(/[^0-9.]/g, '');
+      const parts = v.split('.');
+      if (parts.length > 2) v = parts[0] + '.' + parts.slice(1).join('');
+      if (parts[1] && parts[1].length > 2) v = parts[0] + '.' + parts[1].slice(0, 2);
+      e.target.value = v;
+    });
+    document.getElementById('btnLogServiceForBike').addEventListener('click', () => openServiceModal(state.selectedBikeId));
+    document.getElementById('btnAddBike').addEventListener('click', () => openBikeModal(null));
+    document.getElementById('btnEditBike').addEventListener('click', () => {
+      const bike = state.bikes.find(b => b.id === state.selectedBikeId);
+      if (bike) openBikeModal(bike);
+    });
+    document.getElementById('btnAddTask').addEventListener('click', openTaskModal);
+    document.querySelectorAll('.cat-range-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        catChartRange = btn.dataset.catRange;
+        renderDashboard();
+      });
+    });
+
+    document.querySelectorAll('.fuel-range-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        fuelChartRange = btn.dataset.fuelRange;
+        renderGarage();
+        if (window.lucide) lucide.createIcons();
+      });
+    });
+
+    purgeStoredReceipts();
+    document.getElementById('btnLogFuelBar').addEventListener('click', () => openFuelModal(state.selectedBikeId));
+    document.getElementById('btnLogFuelForBike').addEventListener('click', () => openFuelModal(state.selectedBikeId));
+    document.getElementById('fuelBikeId').addEventListener('change', e => {
+      const bike = state.bikes.find(b => b.id === e.target.value);
+      document.getElementById('fuelOdo').value = bike ? bike.odometer : 0;
+    });
+    function updateFuelPerLiter() {
+      const country = document.getElementById('fuelCountry').value;
+      const l = parseFloat(document.getElementById('fuelLiters').value);
+      const rawCost = parseFloat(document.getElementById('fuelCost').value) || 0;
+      const rate = parseFloat(document.getElementById('fuelFxRate').value) || 0.3;
+      const sgdCost = country === 'MY' ? (rawCost * rate) : rawCost;
+      if (country === 'MY') {
+        document.getElementById('fuelConvertedSgd').textContent = `S$${sgdCost.toFixed(2)}`;
+      }
+      if (l > 0 && rawCost >= 0) {
+        document.getElementById('fuelPerLiterPreview').textContent = country === 'MY'
+          ? `RM ${(rawCost / l).toFixed(2)}/L (S$${(sgdCost / l).toFixed(2)}/L)`
+          : `${fmtMoney(sgdCost / l)} / L`;
+      } else {
+        document.getElementById('fuelPerLiterPreview').textContent = '—';
+      }
+    }
+    function parseFuelReceiptText(rawText) {
+      const text = rawText || '';
+      const upper = text.toUpperCase();
+
+      // 1. Detect brand
+      let brand = '';
+      if (upper.includes('PETRONAS')) brand = 'Petronas';
+      else if (upper.includes('PETRON')) brand = 'Petron';
+      else if (upper.includes('BHPETROL') || /\bBHP\b/.test(upper)) brand = 'BHPetrol';
+      else if (upper.includes('SINOPEC')) brand = 'Sinopec';
+      else if (upper.includes('SHELL')) brand = 'Shell';
+      else if (upper.includes('SPC')) brand = 'SPC';
+      else if (upper.includes('ESSO')) brand = 'Esso';
+      else if (upper.includes('CALTEX')) brand = 'Caltex';
+
+      // 2. Detect country (MY vs SG)
+      let country = '';
+      const mySignals = ['MYR', 'RM ', 'RM', 'PETRONAS', 'PETRON', 'BHPETROL', 'JOHOR', 'MALAYSIA', 'RON 97', 'RON97', 'PRIMAX', 'BLAZE', 'BUDI'];
+      const sgSignals = ['SGD', 'S$', 'SPC', 'SINOPEC', 'SINGAPORE', 'RON 98', 'RON98', 'RON 92', 'RON92', 'NETS'];
+      const myScore = mySignals.filter(k => upper.includes(k)).length;
+      const sgScore = sgSignals.filter(k => upper.includes(k)).length;
+      if (myScore > sgScore) country = 'MY';
+      else if (sgScore > myScore) country = 'SG';
+
+      // 3. Detect RON grade
+      let ronHint = '';
+      if (/V[-\s]?POWER\s*RACING|BLAZE\s*100|RON\s*100/.test(upper)) ronHint = '100';
+      else if (/V[-\s]?POWER/.test(upper) && country !== 'MY') ronHint = 'V-Power';
+      else if (/PLATINUM|SINO\s*X/.test(upper)) ronHint = '98';
+      else if (/RON\s*98|\b98\b/.test(upper)) ronHint = '98';
+      else if (/RON\s*97|PRIMAX\s*97|BLAZE\s*97|V[-\s]?POWER\s*97|INFINITI\s*97|TECHRON\s*97|\b97\b/.test(upper)) ronHint = '97';
+      else if (/RON\s*95|PRIMAX\s*95|FUELSAVE\s*95|LEVO\s*95|BLAZE\s*95|INFINITI\s*95|TECHRON\s*95|\b95\b/.test(upper)) ronHint = '95';
+      else if (/RON\s*92|LEVO\s*92|\b92\b/.test(upper)) ronHint = '92';
+
+      // 4. Detect date -> YYYY-MM-DD
+      let parsedDate = '';
+      const isoMatch = text.match(/\b(20\d{2})[-\/](\d{1,2})[-\/](\d{1,2})\b/);
+      const dmyMatch = text.match(/\b(\d{1,2})[-\/](\d{1,2})[-\/](20\d{2}|\d{2})\b/);
+      const monthNames = { JAN:'01', FEB:'02', MAR:'03', APR:'04', MAY:'05', JUN:'06', JUL:'07', AUG:'08', SEP:'09', OCT:'10', NOV:'11', DEC:'12' };
+      const textDateMatch = upper.match(/\b(\d{1,2})\s+(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)\s+(20\d{2}|\d{2})\b/);
+      if (isoMatch) {
+        parsedDate = `${isoMatch[1]}-${isoMatch[2].padStart(2,'0')}-${isoMatch[3].padStart(2,'0')}`;
+      } else if (dmyMatch) {
+        const yr = dmyMatch[3].length === 2 ? '20' + dmyMatch[3] : dmyMatch[3];
+        const mo = dmyMatch[2].padStart(2,'0');
+        const dy = dmyMatch[1].padStart(2,'0');
+        if (Number(mo) <= 12 && Number(dy) <= 31) parsedDate = `${yr}-${mo}-${dy}`;
+      } else if (textDateMatch) {
+        const yr = textDateMatch[3].length === 2 ? '20' + textDateMatch[3] : textDateMatch[3];
+        parsedDate = `${yr}-${monthNames[textDateMatch[2]]}-${textDateMatch[1].padStart(2,'0')}`;
+      }
+
+      // 5. Detect volume (liters)
+      let liters = '';
+      const litMatch = upper.match(/(\d{1,3}(?:\.\d{1,3})?)\s*(?:L|LTR|LITRE|LITRES|LITER|LITERS)\b/) ||
+                       upper.match(/(?:VOL|VOLUME|QTY|LITRE|LITRES)[:\s]+(\d{1,3}(?:\.\d{1,3})?)/);
+      if (litMatch && parseFloat(litMatch[1]) > 0 && parseFloat(litMatch[1]) < 150) {
+        liters = parseFloat(litMatch[1]).toFixed(3);
+      }
+
+      // 6. Detect total cost
+      let total = '';
+      const totalPatterns = [
+        /(?:TOTAL\s*(?:AMOUNT|DUE|PAID|RM|SGD|S\$)?|NET\s*TOTAL|AMOUNT\s*PAID|GRAND\s*TOTAL)[:\s]*(?:RM|SGD|S\$|\$)?\s*(\d{1,4}\.\d{2})/,
+        /(?:RM|SGD|S\$)\s*(\d{1,4}\.\d{2})/
+      ];
+      for (const pat of totalPatterns) {
+        const m = upper.match(pat);
+        if (m && parseFloat(m[1]) > 0) {
+          total = parseFloat(m[1]).toFixed(2);
+          break;
+        }
+      }
+
+      return { country, brand, ronHint, parsedDate, liters, total };
+    }
+
+    document.getElementById('fuelReceiptInput').addEventListener('change', async e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const compressed = await compressReceiptImage(file);
+        setPendingFuelReceipt(compressed);
+      } catch (err) {}
+      const statusEl = document.getElementById('fuelScanStatus');
+      if (typeof Tesseract === 'undefined') {
+        statusEl.textContent = 'Receipt scanner unavailable offline — enter manually';
+        e.target.value = '';
+        return;
+      }
+      statusEl.textContent = 'Scanning receipt... 0%';
+      try {
+        const result = await Tesseract.recognize(file, 'eng', {
+          logger: m => {
+            if (m.status === 'recognizing text' && typeof m.progress === 'number') {
+              statusEl.textContent = `Scanning receipt... ${Math.round(m.progress * 100)}%`;
+            }
+          }
+        });
+        const parsed = parseFuelReceiptText(result?.data?.text || '');
+        const found = [];
+
+        if (parsed.country) {
+          document.getElementById('fuelCountry').value = parsed.country;
+          onFuelCountryChange();
+          found.push(parsed.country === 'MY' ? 'Malaysia' : 'Singapore');
+        }
+        const activeCountry = document.getElementById('fuelCountry').value;
+        if (parsed.brand) {
+          const brandList = STATIONS_BY_COUNTRY[activeCountry] || STATIONS_BY_COUNTRY.SG;
+          if (brandList.includes(parsed.brand)) {
+            document.getElementById('fuelStationBrand').value = parsed.brand;
+            populateFuelRons(activeCountry, parsed.brand, parsed.ronHint);
+            found.push(parsed.brand);
+          }
+        } else if (parsed.ronHint) {
+          populateFuelRons(activeCountry, document.getElementById('fuelStationBrand').value, parsed.ronHint);
+        }
+        if (parsed.parsedDate) {
+          document.getElementById('fuelDate').value = parsed.parsedDate;
+          if (activeCountry === 'MY') fetchMyrToSgdRate(parsed.parsedDate);
+          found.push(parsed.parsedDate);
+        }
+        if (parsed.liters) {
+          document.getElementById('fuelLiters').value = parsed.liters;
+          found.push(`${parsed.liters} L`);
+        }
+        if (parsed.total) {
+          document.getElementById('fuelCost').value = parsed.total;
+          found.push(activeCountry === 'MY' ? `RM ${parsed.total}` : `S$${parsed.total}`);
+        }
+        updateFuelPerLiter();
+
+        if (found.length > 0) {
+          statusEl.textContent = `Scanned: ${found.join(' • ')}`;
+          showToast('Receipt details auto-filled');
+        } else {
+          statusEl.textContent = 'Could not detect fields — please enter manually';
+        }
+      } catch (err) {
+        statusEl.textContent = 'Scan failed — please enter details manually';
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('fuelCountry').addEventListener('change', onFuelCountryChange);
+    document.getElementById('fuelStationBrand').addEventListener('change', e => {
+      populateFuelRons(document.getElementById('fuelCountry').value, e.target.value);
+    });
+    document.getElementById('fuelDate').addEventListener('change', e => {
+      if (document.getElementById('fuelCountry').value === 'MY') {
+        fetchMyrToSgdRate(e.target.value || todayISO());
+      }
+    });
+    document.getElementById('fuelLiters').addEventListener('input', updateFuelPerLiter);
+    document.getElementById('fuelCost').addEventListener('input', updateFuelPerLiter);
+    document.getElementById('fuelFxRate').addEventListener('input', updateFuelPerLiter);
+    document.getElementById('formFuel').addEventListener('submit', e => {
+      e.preventDefault();
+      const editId = document.getElementById('fuelEditId').value;
+      const bikeId = document.getElementById('fuelBikeId').value;
+      const country = document.getElementById('fuelCountry').value;
+      const date = document.getElementById('fuelDate').value;
+      const odo = parseFloat(document.getElementById('fuelOdo').value) || 0;
+      const liters = parseFloat(document.getElementById('fuelLiters').value) || 0;
+      const rawCost = parseFloat(document.getElementById('fuelCost').value) || 0;
+      const fxRate = parseFloat(document.getElementById('fuelFxRate').value) || 0.3;
+      const costSgd = country === 'MY' ? Math.round(rawCost * fxRate * 100) / 100 : rawCost;
+      const brand = document.getElementById('fuelStationBrand').value;
+      const grade = document.getElementById('fuelRon').value;
+      const stationLabel = grade ? `${brand} (${grade})` : brand;
+      const fullTank = document.getElementById('fuelFullTank').checked;
+      const syncFinance = document.getElementById('fuelSyncFinance').checked;
+
+      const bike = state.bikes.find(b => b.id === bikeId);
+      if (bike && odo > bike.odometer) bike.odometer = odo;
+
+      if (!Array.isArray(state.fuelLogs)) state.fuelLogs = [];
+      const existing = editId ? state.fuelLogs.find(x => x.id === editId) : null;
+      let txId = existing ? existing.txId : null;
+      const fxNote = country === 'MY' ? ` • RM ${rawCost.toFixed(2)} @ ${fxRate.toFixed(4)}` : '';
+      const txDesc = `Fuel: ${stationLabel} ${country} (${liters.toFixed(3)} L${fxNote})`;
+
+      const existingFuel = editId ? (state.fuelLogs || []).find(x => x.id === editId) : null;
+      const fuelReceiptId = '';
+
+      if (syncFinance && costSgd > 0) {
+        if (txId && state.transactions.some(t => t.id === txId)) {
+          const tx = state.transactions.find(t => t.id === txId);
+          tx.amount = costSgd;
+          tx.date = date;
+          tx.description = txDesc;
+          tx.bikeId = bikeId;
+          tx.receiptId = fuelReceiptId;
+          delete tx.receiptImage;
+        } else {
+          txId = uid('tx');
+          state.transactions.push({
+            id: txId,
+            type: 'expense',
+            category: 'Bike', paymentMethod: 'DBS',
+            amount: costSgd,
+            date,
+            description: txDesc,
+            bikeId,
+            receiptId: fuelReceiptId
+          });
+        }
+      } else if (!syncFinance && txId) {
+        state.transactions = state.transactions.filter(t => t.id !== txId);
+        txId = null;
+      }
+
+      const entry = {
+        id: editId || uid('fuel'),
+        bikeId,
+        country,
+        date,
+        odometer: odo,
+        liters,
+        cost: costSgd,
+        originalCurrency: country === 'MY' ? 'MYR' : 'SGD',
+        originalCost: rawCost,
+        fxRate: country === 'MY' ? fxRate : 1,
+        fullTank,
+        station: stationLabel,
+        txId,
+        receiptId: fuelReceiptId
+      };
+
+      if (editId) {
+        const idx = state.fuelLogs.findIndex(x => x.id === editId);
+        if (idx >= 0) state.fuelLogs[idx] = entry;
+      } else {
+        state.fuelLogs.push(entry);
+      }
+
+      setPendingFuelReceipt('');
+      saveState();
+      closeModal('modalFuel');
+      renderAll();
+      showToast(editId ? 'Fuel fill-up updated' : (country === 'MY' ? `Logged RM ${rawCost.toFixed(2)} (S$${costSgd.toFixed(2)})` : 'Fuel fill-up logged'));
+    });
+
+    ['filterSearch', 'filterMonth', 'filterType', 'filterCategory', 'filterPayment', 'filterBike'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderFinances);
+      document.getElementById(id).addEventListener('change', renderFinances);
+    });
+
+    document.getElementById('btnToggleFinFilters').addEventListener('click', () => {
+      const panel = document.getElementById('finExtraFilters');
+      const chev = document.getElementById('finFilterChevron');
+      const btn = document.getElementById('btnToggleFinFilters');
+      const isHidden = panel.classList.toggle('hidden');
+      btn.setAttribute('aria-expanded', String(!isHidden));
+      if (chev) chev.classList.toggle('rotate-180', !isHidden);
+    });
+
+    document.getElementById('btnResetFinFilters').addEventListener('click', () => {
+      document.getElementById('filterSearch').value = '';
+      document.getElementById('filterMonth').value = todayISO().slice(0, 7);
+      document.getElementById('filterType').value = 'all';
+      document.getElementById('filterCategory').value = 'all';
+      document.getElementById('filterPayment').value = 'all';
+      document.getElementById('filterBike').value = 'all';
+      renderFinances();
+    });
+
+    document.getElementById('btnLogRide').addEventListener('click', () => {
+      const input = document.getElementById('inputQuickRide');
+      const dist = parseFloat(input.value);
+      if (!dist || dist <= 0) {
+        showToast('Enter a valid ride distance');
+        return;
+      }
+      const bike = state.bikes.find(b => b.id === state.selectedBikeId);
+      if (!bike) return;
+      bike.odometer = Math.round((bike.odometer + dist) * 10) / 10;
+      input.value = '';
+      saveState();
+      renderAll();
+      showToast(`Added ${fmtDist(dist)} to ${bike.name}`);
+    });
+
+    document.getElementById('formTx').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('txId').value;
+      const existingTx = id ? state.transactions.find(t => t.id === id) : null;
+      const txReceiptId = '';
+      const item = {
+        id: id || uid('tx'),
+        type: currentTxType,
+        amount: parseFloat(document.getElementById('txAmount').value) || 0,
+        date: document.getElementById('txDate').value,
+        description: document.getElementById('txDesc').value.trim(),
+        category: document.getElementById('txCategory').value,
+        paymentMethod: document.getElementById('txPaymentMethod').value,
+        bikeId: document.getElementById('txBikeId').value,
+        receiptId: txReceiptId
+      };
+      if (id) {
+        const idx = state.transactions.findIndex(t => t.id === id);
+        if (idx >= 0) state.transactions[idx] = item;
+      } else {
+        state.transactions.push(item);
+      }
+      saveState();
+      closeModal('modalTx');
+      renderAll();
+      showToast(id ? 'Transaction updated' : 'Transaction added');
+    });
+
+    document.getElementById('srvBikeId').addEventListener('change', e => {
+      const bike = state.bikes.find(b => b.id === e.target.value);
+      document.getElementById('srvOdo').value = bike ? bike.odometer : 0;
+      populateServiceTasks(e.target.value);
+    });
+    document.getElementById('srvTaskId').addEventListener('change', e => {
+      const t = state.tasks.find(x => x.id === e.target.value);
+      if (t) document.getElementById('srvTitle').value = t.component;
+    });
+    document.getElementById('formService').addEventListener('submit', e => {
+      e.preventDefault();
+      const bikeId = document.getElementById('srvBikeId').value;
+      const taskId = document.getElementById('srvTaskId').value;
+      const title = document.getElementById('srvTitle').value.trim();
+      const date = document.getElementById('srvDate').value;
+      const odo = parseFloat(document.getElementById('srvOdo').value) || 0;
+      const cost = parseFloat(document.getElementById('srvCost').value) || 0;
+      const by = document.getElementById('srvBy').value;
+      const syncFinance = document.getElementById('srvSyncFinance').checked;
+
+      const bike = state.bikes.find(b => b.id === bikeId);
+      if (bike && odo > bike.odometer) bike.odometer = odo;
+      if (taskId) {
+        const task = state.tasks.find(t => t.id === taskId);
+        if (task) task.lastServiceKm = odo;
+      }
+
+      const srvReceiptId = '';
+      let txId = null;
+      if (syncFinance && cost > 0) {
+        txId = uid('tx');
+        state.transactions.push({
+          id: txId,
+          type: 'expense',
+          category: 'Bike', paymentMethod: 'DBS',
+          amount: cost,
+          date,
+          description: title,
+          bikeId,
+          receiptId: srvReceiptId
+        });
+      }
+
+      state.maintenanceLogs.push({
+        id: uid('log'),
+        bikeId,
+        taskId: taskId || null,
+        title,
+        date,
+        odometer: odo,
+        cost,
+        by,
+        txId,
+        receiptId: srvReceiptId
+      });
+
+      saveState();
+      closeModal('modalService');
+      renderAll();
+      showToast('Service logged');
+    });
+
+    document.getElementById('formBike').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('bikeEditId').value;
+      const data = {
+        id: id || uid('bike'),
+        name: document.getElementById('bikeName').value.trim(),
+        type: document.getElementById('bikeType').value,
+        odometer: parseFloat(document.getElementById('bikeOdo').value) || 0,
+        purchasePrice: parseFloat(document.getElementById('bikePrice').value) || 0
+      };
+      if (id) {
+        const idx = state.bikes.findIndex(b => b.id === id);
+        if (idx >= 0) state.bikes[idx] = data;
+      } else {
+        state.bikes.push(data);
+        state.selectedBikeId = data.id;
+      }
+      saveState();
+      closeModal('modalBike');
+      renderAll();
+      showToast(id ? 'Motorbike updated' : 'Motorbike added');
+    });
+
+    document.getElementById('btnDeleteBike').addEventListener('click', () => {
+      const id = document.getElementById('bikeEditId').value;
+      if (!id) return;
+      askConfirm('Delete Motorbike', 'Delete this motorbike and all its maintenance intervals & logs?', () => {
+        state.bikes = state.bikes.filter(b => b.id !== id);
+        state.tasks = state.tasks.filter(t => t.bikeId !== id);
+        state.maintenanceLogs = state.maintenanceLogs.filter(l => l.bikeId !== id);
+        saveState();
+        closeModal('modalBike');
+        renderAll();
+        showToast('Motorbike deleted');
+      });
+    });
+
+    document.getElementById('formTask').addEventListener('submit', e => {
+      e.preventDefault();
+      state.tasks.push({
+        id: uid('task'),
+        bikeId: document.getElementById('taskBikeId').value,
+        component: document.getElementById('taskName').value.trim(),
+        intervalKm: parseFloat(document.getElementById('taskInterval').value) || 500,
+        lastServiceKm: parseFloat(document.getElementById('taskLastKm').value) || 0
+      });
+      saveState();
+      closeModal('modalTask');
+      renderAll();
+      showToast('Component interval added');
+    });
+
+    function isDarkMode() {
+      const pref = (state.settings && state.settings.theme) || 'system';
+      if (pref === 'dark') return true;
+      if (pref === 'light') return false;
+      return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', isDarkMode());
+    }
+
+    if (window.matchMedia) {
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+        if (((state.settings && state.settings.theme) || 'system') === 'system') {
+          applyTheme();
+          renderAll();
+        }
+      });
+    }
+
+    document.getElementById('btnOpenSettings').addEventListener('click', () => {
+      document.getElementById('setCurrency').value = state.settings.currency;
+      document.getElementById('setUnit').value = state.settings.unit;
+      document.getElementById('setBudget').value = state.settings.monthlyBudget;
+      document.getElementById('setTheme').value = state.settings.theme || 'system';
+      openModal('modalSettings');
+    });
+    document.getElementById('formSettings').addEventListener('submit', e => {
+      e.preventDefault();
+      state.settings.currency = document.getElementById('setCurrency').value;
+      state.settings.unit = document.getElementById('setUnit').value;
+      state.settings.monthlyBudget = parseFloat(document.getElementById('setBudget').value) || 0;
+      state.settings.theme = document.getElementById('setTheme').value;
+      applyTheme();
+      saveState();
+      closeModal('modalSettings');
+      renderAll();
+      showToast('Preferences saved');
+    });
+
+
+
+    document.getElementById('btnExportJson').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `motoledger-backup-${todayISO()}.json`;
+      a.click();
+      showToast('Backup exported');
+    });
+
+    document.getElementById('inputImportJson').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && Array.isArray(parsed.bikes) && Array.isArray(parsed.transactions)) {
+            state = parsed;
+            saveState();
+            closeModal('modalSettings');
+            switchTab(state.activeTab || 'dashboard');
+            showToast('Backup imported');
+          } else {
+            showToast('Invalid backup file');
+          }
+        } catch {
+          showToast('Could not parse JSON');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('btnResetDemo').addEventListener('click', () => {
+      askConfirm('Reset Sample Data', 'Replace current data with the default sample bikes and transactions?', () => {
+        state = getDefaultState();
+        saveState();
+        closeModal('modalSettings');
+        switchTab('dashboard');
+        showToast('Sample data restored');
+      });
+    });
+
+    document.getElementById('btnClearAll').addEventListener('click', () => {
+      askConfirm('Clear All Data', 'Delete all bikes, maintenance logs, and transactions? This cannot be undone.', () => {
+        state.bikes = [];
+        state.tasks = [];
+        state.maintenanceLogs = [];
+        state.fuelLogs = [];
+        state.transactions = [];
+        state.selectedBikeId = '';
+        saveState();
+        closeModal('modalSettings');
+        switchTab('dashboard');
+        showToast('All data cleared');
+      });
+    });
+
+    document.getElementById('btnConfirmCancel').addEventListener('click', () => {
+      confirmCallback = null;
+      closeModal('modalConfirm');
+    });
+    document.getElementById('btnConfirmOk').addEventListener('click', () => {
+      const cb = confirmCallback;
+      confirmCallback = null;
+      closeModal('modalConfirm');
+      if (cb) cb();
+    });
+
+    document.getElementById('btnFullscreen').addEventListener('click', async () => {
+      try {
+        if (!document.fullscreenElement) {
+          await document.documentElement.requestFullscreen();
+        } else {
+          await document.exitFullscreen();
+        }
+      } catch (e) {
+        showToast('Download the HTML file and open it in your browser for full-screen mode');
+      }
+    });
+
+    function buildExportRows(scope) {
+      const rows = [];
+      if (scope === 'finances' || scope === 'both') {
+        rows.push(['Date', 'Type', 'Category', 'Payment Method', 'Description', 'Motorbike', 'Amount']);
+        state.transactions.forEach(t => {
+          const bike = t.bikeId ? (state.bikes.find(b => b.id === t.bikeId)?.name || '') : '';
+          rows.push([t.date, t.type, t.category, t.paymentMethod || 'Others', t.description, bike, t.amount]);
+        });
+      }
+      if (scope === 'both') rows.push([]);
+      if (scope === 'maintenance' || scope === 'both') {
+        rows.push(['Date', 'Bike', 'Service / Component', 'Odometer', 'Performed By', 'Cost']);
+        state.maintenanceLogs.forEach(l => {
+          const bike = state.bikes.find(b => b.id === l.bikeId)?.name || '';
+          rows.push([l.date, bike, l.title, l.odometer, l.by, l.cost]);
+        });
+      }
+      return rows;
+    }
+
+    async function copyTextWithFallback(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (e) {}
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    function getServiceExportRows(scope) {
+      const rows = [['Date', 'Motorbike', 'Service / Component', 'Odometer (' + state.settings.unit + ')', 'Performed By', 'Cost (' + state.settings.currency + ')']];
+      const logs = state.maintenanceLogs
+        .filter(l => scope === 'all' || l.bikeId === state.selectedBikeId)
+        .sort((a, b) => b.date.localeCompare(a.date));
+      logs.forEach(l => {
+        const bike = state.bikes.find(b => b.id === l.bikeId)?.name || '';
+        rows.push([l.date, bike, l.title, l.odometer, l.by, l.cost]);
+      });
+      return rows;
+    }
+
+    document.getElementById('btnExportService').addEventListener('click', () => openModal('modalExportService'));
+
+    document.getElementById('btnSrvExportSheets').addEventListener('click', async () => {
+      const scope = document.getElementById('srvExportScope').value;
+      const rows = getServiceExportRows(scope);
+      const tsv = rows.map(r => r.map(c => String(c ?? '').replace(/[\t\n\r]+/g, ' ')).join('\t')).join('\n');
+      await copyTextWithFallback(tsv);
+      window.open('https://sheets.new', '_blank', 'noopener');
+      closeModal('modalExportService');
+      showToast('Service history copied! Paste (Cmd/Ctrl+V) into cell A1');
+    });
+
+    document.getElementById('btnSrvExportExcel').addEventListener('click', () => {
+      const scope = document.getElementById('srvExportScope').value;
+      const rows = getServiceExportRows(scope);
+      const filename = `motoledger-service-history-${todayISO()}.xlsx`;
+      if (window.XLSX) {
+        const ws = XLSX.utils.aoa_to_sheet(rows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Service History');
+        XLSX.writeFile(wb, filename);
+        closeModal('modalExportService');
+        showToast('Excel (.xlsx) downloaded');
+      } else {
+        const csv = rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `motoledger-service-history-${todayISO()}.csv`;
+        a.click();
+        closeModal('modalExportService');
+        showToast('CSV downloaded (Excel library unavailable offline)');
+      }
+    });
+
+    document.getElementById('btnSrvExportCsv').addEventListener('click', () => {
+      const scope = document.getElementById('srvExportScope').value;
+      const rows = getServiceExportRows(scope);
+      const csv = rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `motoledger-service-history-${todayISO()}.csv`;
+      a.click();
+      closeModal('modalExportService');
+      showToast('CSV downloaded');
+    });
+
+    let pendingImportTxs = [];
+
+    function parseDelimitedText(text) {
+      const lines = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(l => l.trim() !== '');
+      if (!lines.length) return [];
+      const isTsv = lines[0].includes('\t');
+      if (isTsv) return lines.map(l => l.split('\t').map(c => c.trim()));
+      return lines.map(line => {
+        const out = [];
+        let cur = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+          else if (ch === '"') { inQuotes = !inQuotes; }
+          else if (ch === ',' && !inQuotes) { out.push(cur.trim()); cur = ''; }
+          else { cur += ch; }
+        }
+        out.push(cur.trim());
+        return out;
+      });
+    }
+
+    function normalizeImportedDate(val) {
+      if (typeof val === 'number' && val > 20000 && val < 90000) {
+        const d = new Date(Math.round((val - 25569) * 86400 * 1000));
+        return d.toISOString().slice(0, 10);
+      }
+      const s = String(val ?? '').trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (dmy) {
+        const a = parseInt(dmy[1], 10), b = parseInt(dmy[2], 10), y = dmy[3];
+        const day = a > 12 ? a : (b > 12 ? b : a);
+        const month = a > 12 ? b : (b > 12 ? a : b);
+        return `${y}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      }
+      const parsed = new Date(s);
+      if (!isNaN(parsed.getTime())) return parsed.toISOString().slice(0, 10);
+      return todayISO();
+    }
+
+    let lastImportedWorkbook = null;
+    let lastImportedRows = [];
+    let detectedHeaderIdx = -1;
+
+    function detectImportStructure(rows) {
+      if (!rows || !rows.length) return { headerIdx: -1, colCount: 0, headers: [], map: {} };
+      const headerKeywords = ['date', 'amount', 'amt', 'description', 'desc', 'item', 'category', 'type', 'payment', 'method', 'cost', 'price', 'total', 'spent', 'debit', 'credit', 'merchant', 'note'];
+      let headerIdx = -1;
+      for (let i = 0; i < Math.min(rows.length, 15); i++) {
+        const r = rows[i] || [];
+        const hits = r.filter(c => {
+          const s = String(c ?? '').toLowerCase().trim();
+          return s && headerKeywords.some(k => s === k || s.includes(k));
+        }).length;
+        if (hits >= 2 || (hits === 1 && r.some(c => /date|amount|total|cost/i.test(String(c ?? ''))))) {
+          headerIdx = i;
+          break;
+        }
+      }
+      const startRow = headerIdx >= 0 ? headerIdx + 1 : 0;
+      const sampleRows = rows.slice(startRow, startRow + 20).filter(r => r && r.some(c => String(c ?? '').trim() !== ''));
+      const colCount = Math.max(...rows.slice(0, 30).map(r => (r ? r.length : 0)), 0);
+      const headers = headerIdx >= 0
+        ? Array.from({ length: colCount }, (_, idx) => String(rows[headerIdx][idx] ?? '').trim() || `Column ${idx + 1}`)
+        : Array.from({ length: colCount }, (_, idx) => `Column ${idx + 1}`);
+
+      const lowerH = headers.map(h => h.toLowerCase());
+      const findCol = keys => lowerH.findIndex(h => keys.some(k => h.includes(k)));
+
+      let idxDate = headerIdx >= 0 ? findCol(['date', 'time', 'day']) : -1;
+      let idxType = headerIdx >= 0 ? findCol(['type', 'flow']) : -1;
+      let idxDesc = headerIdx >= 0 ? findCol(['description', 'desc', 'item', 'note', 'merchant', 'title', 'detail', 'particular', 'name']) : -1;
+      let idxCat = headerIdx >= 0 ? findCol(['category', 'cat', 'group']) : -1;
+      let idxPay = headerIdx >= 0 ? findCol(['payment', 'method', 'account', 'bank', 'card', 'wallet']) : -1;
+      let idxBike = headerIdx >= 0 ? findCol(['motorbike', 'bike', 'vehicle']) : -1;
+      let idxAmt = headerIdx >= 0 ? findCol(['amount', 'amt', 'cost', 'price', 'total', 'value', 'sgd', 'myr', 'spent', 'spend', 'paid', 'sum', 'debit', 'expense']) : -1;
+
+      if (idxAmt < 0 && sampleRows.length) {
+        let bestCol = -1, bestScore = 0;
+        for (let c = 0; c < colCount; c++) {
+          const score = sampleRows.filter(r => {
+            const v = String(r[c] ?? '').replace(/[^0-9.\-]/g, '');
+            return v !== '' && !isNaN(parseFloat(v)) && parseFloat(v) !== 0 && !/^\d{4}$/.test(String(r[c] ?? '').trim());
+          }).length;
+          if (score > bestScore) { bestScore = score; bestCol = c; }
+        }
+        if (bestScore > 0) idxAmt = bestCol;
+      }
+
+      if (idxDate < 0 && sampleRows.length) {
+        for (let c = 0; c < colCount; c++) {
+          if (c === idxAmt) continue;
+          const hits = sampleRows.filter(r => {
+            const v = r[c];
+            if (typeof v === 'number' && v > 30000 && v < 80000) return true;
+            const s = String(v ?? '').trim();
+            return /^\d{4}-\d{1,2}-\d{1,2}/.test(s) || /^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}/.test(s);
+          }).length;
+          if (hits > 0) { idxDate = c; break; }
+        }
+      }
+
+      if (idxDesc < 0 && sampleRows.length) {
+        for (let c = 0; c < colCount; c++) {
+          if (c === idxDate || c === idxAmt || c === idxType || c === idxCat || c === idxPay) continue;
+          const hasText = sampleRows.some(r => /[a-zA-Z]{2,}/.test(String(r[c] ?? '')));
+          if (hasText) { idxDesc = c; break; }
+        }
+      }
+
+      return { headerIdx, colCount, headers, map: { idxDate, idxType, idxDesc, idxCat, idxPay, idxBike, idxAmt } };
+    }
+
+    function populateImportColumnMapper(rows) {
+      const info = detectImportStructure(rows);
+      detectedHeaderIdx = info.headerIdx;
+      const box = document.getElementById('importFinMapBox');
+      if (!rows.length || info.colCount === 0) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      const optsHtml = `<option value="-1">(None)</option>` + info.headers.map((h, i) => `<option value="${i}">${escapeHtml(h)}</option>`).join('');
+      const mapping = [
+        ['mapColDate', info.map.idxDate],
+        ['mapColDesc', info.map.idxDesc],
+        ['mapColAmt', info.map.idxAmt],
+        ['mapColType', info.map.idxType],
+        ['mapColCat', info.map.idxCat],
+        ['mapColPay', info.map.idxPay]
+      ];
+      mapping.forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        el.innerHTML = optsHtml;
+        el.value = String(val >= 0 && val < info.colCount ? val : -1);
+      });
+    }
+
+    function buildImportTransactionsFromRows(rows) {
+      if (!rows || !rows.length) return { txs: [], dupes: 0 };
+      const dataRows = detectedHeaderIdx >= 0 ? rows.slice(detectedHeaderIdx + 1) : rows;
+      const idxDate = parseInt(document.getElementById('mapColDate').value, 10);
+      const idxDesc = parseInt(document.getElementById('mapColDesc').value, 10);
+      const idxAmt = parseInt(document.getElementById('mapColAmt').value, 10);
+      const idxType = parseInt(document.getElementById('mapColType').value, 10);
+      const idxCat = parseInt(document.getElementById('mapColCat').value, 10);
+      const idxPay = parseInt(document.getElementById('mapColPay').value, 10);
+      const headers = detectedHeaderIdx >= 0 ? (rows[detectedHeaderIdx] || []).map(c => String(c ?? '').toLowerCase()) : [];
+      const idxBike = headers.findIndex(h => ['motorbike', 'bike', 'vehicle'].some(k => h.includes(k)));
+
+      if (idxAmt < 0) return { txs: [], dupes: 0 };
+
+      const skipDupes = document.getElementById('importFinSkipDupes').checked;
+      const existingKeys = new Set(state.transactions.map(t => `${t.date}|${t.description.toLowerCase()}|${Number(t.amount).toFixed(2)}`));
+      const txs = [];
+      let dupes = 0;
+
+      for (const r of dataRows) {
+        if (!r || r.every(c => String(c ?? '').trim() === '')) continue;
+        const rawAmtStr = String(r[idxAmt] ?? '').replace(/[^0-9.\-]/g, '');
+        const rawAmt = parseFloat(rawAmtStr);
+        if (isNaN(rawAmt) || rawAmt === 0) continue;
+
+        const date = normalizeImportedDate(idxDate >= 0 ? r[idxDate] : todayISO());
+        const rawType = String(idxType >= 0 ? r[idxType] : '').toLowerCase().trim();
+        const type = rawType.includes('inc') || rawType === 'salary' || rawType === 'paynow' || rawType === 'credit' ? 'income'
+                   : rawType.includes('exp') || rawType === 'debit' ? 'expense'
+                   : 'expense';
+        const amount = Math.round(Math.abs(rawAmt) * 100) / 100;
+        const description = String(idxDesc >= 0 ? r[idxDesc] : '').trim() || 'Imported Transaction';
+
+        const rawCat = String(idxCat >= 0 ? r[idxCat] : '').trim();
+        const validCats = type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+        const matchedCat = validCats.find(c => c.toLowerCase() === rawCat.toLowerCase()) || (rawCat || 'Others');
+
+        const rawPay = String(idxPay >= 0 ? r[idxPay] : '').trim();
+        const matchedPay = PAYMENT_METHODS.find(p => p.toLowerCase() === rawPay.toLowerCase()) || 'Others';
+
+        const rawBike = String(idxBike >= 0 ? r[idxBike] : '').trim();
+        const matchedBike = rawBike ? state.bikes.find(b => b.name.toLowerCase() === rawBike.toLowerCase()) : null;
+
+        const key = `${date}|${description.toLowerCase()}|${amount.toFixed(2)}`;
+        if (skipDupes && existingKeys.has(key)) {
+          dupes++;
+          continue;
+        }
+        existingKeys.add(key);
+
+        txs.push({
+          id: uid('tx'),
+          type,
+          category: matchedCat,
+          paymentMethod: matchedPay,
+          amount,
+          date,
+          description,
+          bikeId: matchedBike ? matchedBike.id : ''
+        });
+      }
+      return { txs, dupes };
+    }
+
+    function refreshImportPreview(rows, resetMap = false) {
+      if (resetMap) populateImportColumnMapper(rows);
+      const { txs, dupes } = buildImportTransactionsFromRows(rows);
+      pendingImportTxs = txs;
+      const previewEl = document.getElementById('importFinPreview');
+      const btn = document.getElementById('btnConfirmImportFin');
+      if (txs.length === 0) {
+        previewEl.textContent = dupes > 0 ? `All ${dupes} matching row(s) already exist (skipped as duplicates).` : 'No valid transactions found yet. Check the Amount column mapping above.';
+        btn.disabled = true;
+      } else {
+        previewEl.textContent = `Ready to import ${txs.length} transaction(s)${dupes > 0 ? ` (${dupes} duplicate${dupes > 1 ? 's' : ''} skipped)` : ''}.`;
+        btn.disabled = false;
+      }
+    }
+
+    function loadExcelSheetByName(sheetName) {
+      if (!lastImportedWorkbook || !sheetName) return;
+      const ws = lastImportedWorkbook.Sheets[sheetName];
+      lastImportedRows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+      refreshImportPreview(lastImportedRows, true);
+    }
+
+    document.getElementById('btnImportFinances').addEventListener('click', () => {
+      document.getElementById('importFinPaste').value = '';
+      document.getElementById('importFinFile').value = '';
+      document.getElementById('importFinFileName').textContent = 'Or paste above';
+      document.getElementById('importFinPreview').textContent = 'Paste rows or choose a file to preview';
+      document.getElementById('importFinSheetRow').classList.add('hidden');
+      document.getElementById('importFinMapBox').classList.add('hidden');
+      document.getElementById('btnConfirmImportFin').disabled = true;
+      lastImportedWorkbook = null;
+      lastImportedRows = [];
+      pendingImportTxs = [];
+      openModal('modalImportFinances');
+    });
+
+    document.getElementById('importFinPaste').addEventListener('input', e => {
+      document.getElementById('importFinSheetRow').classList.add('hidden');
+      lastImportedWorkbook = null;
+      lastImportedRows = parseDelimitedText(e.target.value);
+      refreshImportPreview(lastImportedRows, true);
+    });
+
+    document.getElementById('importFinSheetSelect').addEventListener('change', e => {
+      loadExcelSheetByName(e.target.value);
+    });
+
+    document.querySelectorAll('.import-col-map').forEach(sel => {
+      sel.addEventListener('change', () => {
+        if (lastImportedRows.length) refreshImportPreview(lastImportedRows, false);
+      });
+    });
+
+    document.getElementById('importFinSkipDupes').addEventListener('change', () => {
+      if (lastImportedRows.length) refreshImportPreview(lastImportedRows, false);
+    });
+
+    document.getElementById('importFinFile').addEventListener('change', async e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      document.getElementById('importFinFileName').textContent = file.name;
+      try {
+        if (/\.(csv|tsv|txt)$/i.test(file.name)) {
+          document.getElementById('importFinSheetRow').classList.add('hidden');
+          lastImportedWorkbook = null;
+          const text = await file.text();
+          lastImportedRows = parseDelimitedText(text);
+          refreshImportPreview(lastImportedRows, true);
+        } else if (/\.(xlsx|xls|xlsm|ods)$/i.test(file.name)) {
+          if (window.XLSX) {
+            const buf = await file.arrayBuffer();
+            const wb = XLSX.read(buf, { type: 'array' });
+            lastImportedWorkbook = wb;
+            const sheetRow = document.getElementById('importFinSheetRow');
+            const sheetSel = document.getElementById('importFinSheetSelect');
+            sheetSel.innerHTML = wb.SheetNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+            sheetRow.classList.toggle('hidden', wb.SheetNames.length <= 1);
+            let bestSheet = wb.SheetNames[0], bestCount = -1;
+            for (const name of wb.SheetNames) {
+              const rws = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, defval: '' });
+              if (rws.length > bestCount) { bestCount = rws.length; bestSheet = name; }
+            }
+            sheetSel.value = bestSheet;
+            loadExcelSheetByName(bestSheet);
+          } else {
+            showToast('Excel parser unavailable offline; please use CSV or paste from Google Sheets');
+          }
+        } else {
+          showToast('Please select a .xlsx, .xls, or .csv file');
+        }
+      } catch (err) {
+        showToast('Could not read file');
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('btnConfirmImportFin').addEventListener('click', () => {
+      if (!pendingImportTxs.length) return;
+      state.transactions.push(...pendingImportTxs);
+      const count = pendingImportTxs.length;
+      pendingImportTxs = [];
+      saveState();
+      closeModal('modalImportFinances');
+      renderAll();
+      showToast(`Imported ${count} transaction${count > 1 ? 's' : ''}`);
+    });
+
+    document.getElementById('btnExportFinances').addEventListener('click', () => openModal('modalSheets'));
+    document.getElementById('btnFinExportExcel').addEventListener('click', () => {
+      const scope = document.getElementById('sheetsExportScope').value;
+      const rows = buildExportRows(scope);
+      const filename = `motoledger-${scope}-${todayISO()}.xlsx`;
+      if (window.XLSX) {
+        const ws = XLSX.utils.aoa_to_sheet(rows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Export');
+        XLSX.writeFile(wb, filename);
+        closeModal('modalSheets');
+        showToast('Excel (.xlsx) downloaded');
+      } else {
+        const csv = rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `motoledger-${scope}-${todayISO()}.csv`;
+        a.click();
+        closeModal('modalSheets');
+        showToast('CSV downloaded');
+      }
+    });
+
+    document.getElementById('btnCopyOpenSheets').addEventListener('click', async () => {
+      const scope = document.getElementById('sheetsExportScope').value;
+      const rows = buildExportRows(scope);
+      const tsv = rows.map(r => r.map(c => String(c ?? '').replace(/[\t\n\r]+/g, ' ')).join('\t')).join('\n');
+      await copyTextWithFallback(tsv);
+      window.open('https://sheets.new', '_blank', 'noopener');
+      closeModal('modalSheets');
+      showToast('Copied! Paste (Cmd/Ctrl+V) into cell A1');
+    });
+
+    document.getElementById('btnSheetsDownloadCsv').addEventListener('click', () => {
+      const scope = document.getElementById('sheetsExportScope').value;
+      const rows = buildExportRows(scope);
+      const csv = rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `motoledger-${scope}-${todayISO()}.csv`;
+      a.click();
+      closeModal('modalSheets');
+      showToast('CSV downloaded for Google Sheets import');
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme();
+      switchTab(state.activeTab || 'dashboard');
+    });
+  </script>
+</body>
+</html>
