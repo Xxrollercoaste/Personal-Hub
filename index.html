@@ -2746,17 +2746,29 @@
       if (cb) cb();
     });
 
-    document.getElementById('btnFullscreen').addEventListener('click', async () => {
-      try {
-        if (!document.fullscreenElement) {
-          await document.documentElement.requestFullscreen();
-        } else {
-          await document.exitFullscreen();
-        }
-      } catch (e) {
-        showToast('Download the HTML file and open it in your browser for full-screen mode');
+    (function initFullscreenButton() {
+      const btnFs = document.getElementById('btnFullscreen');
+      const isStandalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const canFs = Boolean(document.fullscreenEnabled || document.webkitFullscreenEnabled) && !isIOS;
+      if (isStandalone || !canFs) {
+        btnFs.classList.add('hidden');
+        return;
       }
-    });
+      btnFs.addEventListener('click', async () => {
+        try {
+          if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+            if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+            else if (document.documentElement.webkitRequestFullscreen) document.documentElement.webkitRequestFullscreen();
+          } else {
+            if (document.exitFullscreen) await document.exitFullscreen();
+            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          }
+        } catch (e) {
+          showToast('Full-screen mode is not available in this view');
+        }
+      });
+    })();
 
     function buildExportRows(scope) {
       const rows = [];
