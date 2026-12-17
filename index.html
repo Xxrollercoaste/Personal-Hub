@@ -1294,8 +1294,9 @@
       if (!cfg.token || !cfg.autoSync) return;
       if (gistSyncTimer) clearTimeout(gistSyncTimer);
       gistSyncTimer = setTimeout(() => {
+        gistSyncTimer = null;
         pushToGist(true);
-      }, 1500);
+      }, 500);
     }
 
     function saveState(skipCloudPush = false) {
@@ -2269,10 +2270,26 @@
 
     purgeStoredReceipts();
     (function initGistAutoPull() {
-      const cfg = loadGistConfig();
-      if (cfg.token && cfg.gistId && cfg.autoSync !== false) {
+      let lastAutoPullMs = 0;
+      const runAutoPull = () => {
+        const cfg = loadGistConfig();
+        if (!cfg.token || !cfg.gistId || cfg.autoSync === false || gistSyncTimer) return;
+        const now = Date.now();
+        if (now - lastAutoPullMs < 3000) return;
+        lastAutoPullMs = now;
         pullFromGist(true, true);
-      }
+      };
+      runAutoPull();
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          runAutoPull();
+        } else if (gistSyncTimer) {
+          clearTimeout(gistSyncTimer);
+          gistSyncTimer = null;
+          pushToGist(true);
+        }
+      });
+      window.addEventListener('focus', runAutoPull);
     })();
     document.getElementById('btnLogFuelBar').addEventListener('click', () => openFuelModal(state.selectedBikeId));
     document.getElementById('btnLogFuelForBike').addEventListener('click', () => openFuelModal(state.selectedBikeId));
