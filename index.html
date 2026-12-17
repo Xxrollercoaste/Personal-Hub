@@ -2,9 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Personal Hub" />
   <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#059669" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
+  <link rel="shortcut icon" type="image/png" href="icon.png" />
   <title>Personal Hub — Finance &amp; Motorbike Maintenance Tracker</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -27,10 +32,19 @@
     };
   </script>
   <style>
+    html, body {
+      touch-action: manipulation;
+      -webkit-text-size-adjust: 100%;
+    }
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background-color: #f8fafc;
       color: #0f172a;
+    }
+    @media (max-width: 768px) {
+      input, select, textarea {
+        font-size: 16px !important;
+      }
     }
     .tabular-nums {
       font-variant-numeric: tabular-nums;
@@ -168,9 +182,6 @@
             </div>
           </div>
         </div>
-        <button id="btnFullscreen" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 transition-colors" title="Toggle Fullscreen" aria-label="Toggle Fullscreen">
-          <i data-lucide="maximize-2" class="w-4 h-4"></i>
-        </button>
         <button id="btnOpenSettings" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 transition-colors" title="Settings &amp; Data" aria-label="Settings and Data">
           <i data-lucide="settings" class="w-4 h-4"></i>
         </button>
@@ -315,6 +326,10 @@
             <span>Filters</span>
             <span id="finFilterBadge" class="hidden px-1.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700 leading-none">0</span>
             <i id="finFilterChevron" data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 transition-transform"></i>
+          </button>
+          <button id="btnClearFinFilters" type="button" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 disabled:opacity-40 disabled:cursor-not-allowed text-sm font-medium transition-colors whitespace-nowrap">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            <span>Clear</span>
           </button>
         </div>
         <div id="finExtraFilters" class="hidden pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
@@ -1501,6 +1516,9 @@
         badgeEl.textContent = String(activeExtraCount);
         badgeEl.classList.toggle('hidden', activeExtraCount === 0);
       }
+      const anyFilterActive = Boolean(q) || fMonth !== curMonth || activeExtraCount > 0;
+      const clearBtn = document.getElementById('btnClearFinFilters');
+      if (clearBtn) clearBtn.disabled = !anyFilterActive;
 
       const filtered = state.transactions.filter(t => {
         if (fMonth !== 'all' && !t.date.startsWith(fMonth)) return false;
@@ -2467,7 +2485,7 @@
       if (chev) chev.classList.toggle('rotate-180', !isHidden);
     });
 
-    document.getElementById('btnResetFinFilters').addEventListener('click', () => {
+    function clearFinancesFilters() {
       document.getElementById('filterSearch').value = '';
       document.getElementById('filterMonth').value = todayISO().slice(0, 7);
       document.getElementById('filterType').value = 'all';
@@ -2475,7 +2493,9 @@
       document.getElementById('filterPayment').value = 'all';
       document.getElementById('filterBike').value = 'all';
       renderFinances();
-    });
+    }
+    document.getElementById('btnResetFinFilters').addEventListener('click', clearFinancesFilters);
+    document.getElementById('btnClearFinFilters').addEventListener('click', clearFinancesFilters);
 
     document.getElementById('btnLogRide').addEventListener('click', () => {
       const input = document.getElementById('inputQuickRide');
@@ -2745,30 +2765,6 @@
       closeModal('modalConfirm');
       if (cb) cb();
     });
-
-    (function initFullscreenButton() {
-      const btnFs = document.getElementById('btnFullscreen');
-      const isStandalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
-      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      const canFs = Boolean(document.fullscreenEnabled || document.webkitFullscreenEnabled) && !isIOS;
-      if (isStandalone || !canFs) {
-        btnFs.classList.add('hidden');
-        return;
-      }
-      btnFs.addEventListener('click', async () => {
-        try {
-          if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-            if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
-            else if (document.documentElement.webkitRequestFullscreen) document.documentElement.webkitRequestFullscreen();
-          } else {
-            if (document.exitFullscreen) await document.exitFullscreen();
-            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-          }
-        } catch (e) {
-          showToast('Full-screen mode is not available in this view');
-        }
-      });
-    })();
 
     function buildExportRows(scope) {
       const rows = [];
@@ -3231,6 +3227,8 @@
       applyTheme();
       switchTab(state.activeTab || 'dashboard');
     });
+    document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
+    document.addEventListener('gesturechange', e => e.preventDefault(), { passive: false });
   </script>
 </body>
 </html>
