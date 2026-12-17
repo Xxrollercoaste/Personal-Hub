@@ -759,7 +759,7 @@
 
   <!-- Settings & Data Modal -->
   <div id="modalSettings" class="fixed inset-0 z-40 hidden items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-5">
+    <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto thin-scroll p-6 shadow-xl border border-slate-200 space-y-5">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-bold text-slate-900">Settings &amp; Data</h3>
         <button data-close="modalSettings" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
@@ -801,6 +801,33 @@
         </div>
         <button type="submit" class="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium">Save Preferences</button>
       </form>
+
+      <div class="border-t border-slate-200 pt-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">GitHub Gist Cloud Sync</div>
+          <span id="gistSyncStatus" class="text-[11px] font-medium text-slate-400">Not connected</span>
+        </div>
+        <div class="space-y-2.5">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Personal Access Token (<code>gist</code> scope)</label>
+            <input id="gistToken" type="password" autocomplete="off" placeholder="ghp_... or github_pat_..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Gist ID (leave blank to auto-create)</label>
+            <input id="gistId" type="text" autocomplete="off" placeholder="e.g. 9f8a7b6c5d4e3f2a1b0c" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+            <input id="gistAutoSync" type="checkbox" checked class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+            <span>Auto-sync in background (instant local loading)</span>
+          </label>
+          <div class="grid grid-cols-3 gap-2">
+            <button id="btnGistSave" type="button" class="py-2 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition-colors">Save Sync</button>
+            <button id="btnGistPull" type="button" class="py-2 px-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700 transition-colors">Pull Now</button>
+            <button id="btnGistPush" type="button" class="py-2 px-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700 transition-colors">Push Now</button>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-snug">Your token stays only on this device. Push once on your first device to create a private Gist, then paste that same Gist ID on your other device.</p>
+        </div>
+      </div>
 
       <div class="border-t border-slate-200 pt-4 space-y-2.5">
         <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Data Management</div>
@@ -1236,12 +1263,49 @@
       return getDefaultState();
     }
 
-    function saveState() {
+    const GIST_CONFIG_KEY = 'personalhub_gist_sync_v1';
+    const GIST_FILENAME = 'personal-hub-data.json';
+    let gistSyncTimer = null;
+    let gistSyncBusy = false;
+
+    function loadGistConfig() {
+      try {
+        const raw = localStorage.getItem(GIST_CONFIG_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      return { token: '', gistId: '', autoSync: true, lastSyncedAt: '' };
+    }
+
+    function saveGistConfig(cfg) {
+      try {
+        localStorage.setItem(GIST_CONFIG_KEY, JSON.stringify(cfg));
+      } catch {}
+    }
+
+    function updateGistStatusText(msg, isError = false) {
+      const el = document.getElementById('gistSyncStatus');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = `text-[11px] font-medium ${isError ? 'text-rose-600' : (msg.includes('Synced') || msg.includes('Connected') ? 'text-emerald-600' : 'text-slate-400')}`;
+    }
+
+    function scheduleGistPush() {
+      const cfg = loadGistConfig();
+      if (!cfg.token || !cfg.autoSync) return;
+      if (gistSyncTimer) clearTimeout(gistSyncTimer);
+      gistSyncTimer = setTimeout(() => {
+        pushToGist(true);
+      }, 1500);
+    }
+
+    function saveState(skipCloudPush = false) {
+      if (!skipCloudPush) state.updatedAt = new Date().toISOString();
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
         // Ignore storage errors in restricted environments
       }
+      if (!skipCloudPush) scheduleGistPush();
     }
 
     // ==================== HELPERS ====================
@@ -2204,6 +2268,12 @@
     });
 
     purgeStoredReceipts();
+    (function initGistAutoPull() {
+      const cfg = loadGistConfig();
+      if (cfg.token && cfg.gistId && cfg.autoSync !== false) {
+        pullFromGist(true, true);
+      }
+    })();
     document.getElementById('btnLogFuelBar').addEventListener('click', () => openFuelModal(state.selectedBikeId));
     document.getElementById('btnLogFuelForBike').addEventListener('click', () => openFuelModal(state.selectedBikeId));
     document.getElementById('fuelBikeId').addEventListener('change', e => {
@@ -2675,11 +2745,153 @@
       });
     }
 
+    async function pushToGist(silent = false) {
+      const cfg = loadGistConfig();
+      if (!cfg.token) {
+        if (!silent) showToast('Enter your GitHub token first');
+        return;
+      }
+      if (gistSyncBusy) return;
+      gistSyncBusy = true;
+      updateGistStatusText('Syncing…');
+      try {
+        const headers = {
+          'Authorization': `token ${cfg.token}`,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        };
+        const payload = {
+          description: 'Personal Hub private backup',
+          files: {
+            [GIST_FILENAME]: { content: JSON.stringify(state, null, 2) }
+          }
+        };
+        let res;
+        if (cfg.gistId) {
+          res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cfg.gistId)}`, {
+            method: 'PATCH',
+            headers,
+            body: JSON.stringify({ files: payload.files })
+          });
+        } else {
+          res = await fetch('https://api.github.com/gists', {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({ ...payload, public: false })
+          });
+        }
+        if (!res.ok) {
+          const errMsg = res.status === 401 ? 'Invalid token' : (res.status === 404 ? 'Gist ID not found' : `Error ${res.status}`);
+          throw new Error(errMsg);
+        }
+        const data = await res.json();
+        cfg.gistId = data.id || cfg.gistId;
+        cfg.lastSyncedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        saveGistConfig(cfg);
+        const idInput = document.getElementById('gistId');
+        if (idInput) idInput.value = cfg.gistId;
+        updateGistStatusText(`Synced ${cfg.lastSyncedAt}`);
+        if (!silent) showToast('Pushed to private GitHub Gist');
+      } catch (err) {
+        updateGistStatusText(err.message || 'Sync failed', true);
+        if (!silent) showToast(`Sync failed: ${err.message || 'Check token & Gist ID'}`);
+      } finally {
+        gistSyncBusy = false;
+      }
+    }
+
+    async function pullFromGist(silent = false, onlyIfNewer = false) {
+      const cfg = loadGistConfig();
+      if (!cfg.token || !cfg.gistId) {
+        if (!silent) showToast('Enter both GitHub token and Gist ID to pull');
+        return;
+      }
+      if (gistSyncBusy) return;
+      gistSyncBusy = true;
+      if (!silent) updateGistStatusText('Pulling…');
+      try {
+        const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cfg.gistId)}`, {
+          headers: {
+            'Authorization': `token ${cfg.token}`,
+            'Accept': 'application/vnd.github+json'
+          },
+          cache: 'no-store'
+        });
+        if (!res.ok) {
+          const errMsg = res.status === 401 ? 'Invalid token' : (res.status === 404 ? 'Gist ID not found' : `Error ${res.status}`);
+          throw new Error(errMsg);
+        }
+        const data = await res.json();
+        const fileObj = (data.files && (data.files[GIST_FILENAME] || Object.values(data.files)[0])) || null;
+        if (!fileObj || !fileObj.content) throw new Error('Gist file empty');
+        const parsed = JSON.parse(fileObj.content);
+        if (!parsed || !Array.isArray(parsed.bikes) || !Array.isArray(parsed.transactions)) {
+          throw new Error('Invalid Personal Hub data');
+        }
+        const remoteTime = parsed.updatedAt ? Date.parse(parsed.updatedAt) : 0;
+        const localTime = state.updatedAt ? Date.parse(state.updatedAt) : 0;
+        if (!onlyIfNewer || remoteTime > localTime) {
+          if (!Array.isArray(parsed.fuelLogs)) parsed.fuelLogs = [];
+          state = parsed;
+          saveState(true);
+          applyTheme();
+          renderAll();
+          if (!silent) showToast('Pulled latest data from GitHub Gist');
+        }
+        cfg.lastSyncedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        saveGistConfig(cfg);
+        updateGistStatusText(`Synced ${cfg.lastSyncedAt}`);
+      } catch (err) {
+        updateGistStatusText(err.message || 'Pull failed', true);
+        if (!silent) showToast(`Pull failed: ${err.message || 'Check token & Gist ID'}`);
+      } finally {
+        gistSyncBusy = false;
+      }
+    }
+
+    document.getElementById('btnGistSave').addEventListener('click', () => {
+      const cfg = loadGistConfig();
+      cfg.token = document.getElementById('gistToken').value.trim();
+      cfg.gistId = document.getElementById('gistId').value.trim();
+      cfg.autoSync = document.getElementById('gistAutoSync').checked;
+      saveGistConfig(cfg);
+      if (cfg.token) {
+        updateGistStatusText(cfg.gistId ? 'Connected' : 'Ready to push');
+        showToast('GitHub Gist sync settings saved');
+      } else {
+        updateGistStatusText('Not connected');
+        showToast('Sync disabled');
+      }
+    });
+
+    document.getElementById('btnGistPush').addEventListener('click', () => {
+      const cfg = loadGistConfig();
+      cfg.token = document.getElementById('gistToken').value.trim();
+      cfg.gistId = document.getElementById('gistId').value.trim();
+      cfg.autoSync = document.getElementById('gistAutoSync').checked;
+      saveGistConfig(cfg);
+      pushToGist(false);
+    });
+
+    document.getElementById('btnGistPull').addEventListener('click', () => {
+      const cfg = loadGistConfig();
+      cfg.token = document.getElementById('gistToken').value.trim();
+      cfg.gistId = document.getElementById('gistId').value.trim();
+      cfg.autoSync = document.getElementById('gistAutoSync').checked;
+      saveGistConfig(cfg);
+      pullFromGist(false, false);
+    });
+
     document.getElementById('btnOpenSettings').addEventListener('click', () => {
       document.getElementById('setCurrency').value = state.settings.currency;
       document.getElementById('setUnit').value = state.settings.unit;
       document.getElementById('setBudget').value = state.settings.monthlyBudget;
       document.getElementById('setTheme').value = state.settings.theme || 'system';
+      const cfg = loadGistConfig();
+      document.getElementById('gistToken').value = cfg.token || '';
+      document.getElementById('gistId').value = cfg.gistId || '';
+      document.getElementById('gistAutoSync').checked = cfg.autoSync !== false;
+      updateGistStatusText(cfg.token ? (cfg.lastSyncedAt ? `Synced ${cfg.lastSyncedAt}` : (cfg.gistId ? 'Connected' : 'Ready to push')) : 'Not connected');
       openModal('modalSettings');
     });
     document.getElementById('formSettings').addEventListener('submit', e => {
