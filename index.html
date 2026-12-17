@@ -2093,15 +2093,26 @@
       let totalDist = 0;
       let totalLitersForEcon = 0;
       const econMap = {};
-      for (let i = 1; i < logsAsc.length; i++) {
-        const prev = logsAsc[i - 1];
+      let lastFull = null;
+      let accumLiters = 0;
+      for (let i = 0; i < logsAsc.length; i++) {
         const cur = logsAsc[i];
-        const dist = cur.odometer - prev.odometer;
-        if (dist > 0 && cur.liters > 0 && cur.fullTank !== false && prev.fullTank !== false) {
-          econMap[cur.id] = dist / cur.liters;
-          totalDist += dist;
-          totalLitersForEcon += cur.liters;
+        const isFull = cur.fullTank !== false;
+        if (!isFull) {
+          if (lastFull && cur.liters > 0) accumLiters += cur.liters;
+          continue;
         }
+        if (lastFull) {
+          const dist = cur.odometer - lastFull.odometer;
+          const usedLiters = accumLiters + (cur.liters || 0);
+          if (dist > 0 && usedLiters > 0) {
+            econMap[cur.id] = dist / usedLiters;
+            totalDist += dist;
+            totalLitersForEcon += usedLiters;
+          }
+        }
+        lastFull = cur;
+        accumLiters = 0;
       }
 
       const totalFuelSpend = logsAsc.reduce((s, f) => s + (f.cost || 0), 0);
