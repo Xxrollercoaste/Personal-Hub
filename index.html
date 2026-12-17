@@ -1023,13 +1023,17 @@
           <div class="flex items-center justify-between gap-3">
             <div class="min-w-0">
               <div class="text-xs font-semibold text-slate-800">Scan Receipt (Not Saved)</div>
-              <div id="fuelScanStatus" class="text-[11px] text-slate-500 truncate">Auto-fill station, RON, liters, date &amp; total</div>
+              <div id="fuelScanStatus" class="text-[11px] text-slate-500 truncate">Auto-fill station, RON, liters, date, total &amp; discounts</div>
             </div>
             <label class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-medium cursor-pointer transition-colors shadow-sm">
               <i data-lucide="camera" class="w-3.5 h-3.5"></i>
               <span>Scan Receipt</span>
               <input id="fuelReceiptInput" type="file" accept="image/*" class="hidden" />
             </label>
+          </div>
+          <div id="fuelRawTextWrap" class="hidden pt-1.5 border-t border-amber-200/70 space-y-1">
+            <button id="btnToggleFuelRawText" type="button" class="text-[11px] font-medium text-amber-700 hover:underline">Show raw scan text</button>
+            <pre id="fuelRawTextPreview" class="hidden max-h-28 overflow-auto rounded-lg bg-white/80 border border-amber-200 p-2 text-[10px] leading-snug text-slate-700 whitespace-pre-wrap font-mono"></pre>
           </div>
           <div id="fuelReceiptAttachedRow" class="hidden items-center justify-between gap-2 pt-1.5 border-t border-amber-200/70 text-xs">
             <span class="inline-flex items-center gap-1 text-emerald-700 font-medium"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Scanned in memory (won't be saved)</span>
@@ -1099,6 +1103,10 @@
         <div class="flex items-center justify-between text-xs text-slate-500 px-1">
           <span>Price per liter:</span>
           <span id="fuelPerLiterPreview" class="font-semibold text-slate-700 tabular-nums">—</span>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Notes</label>
+          <input id="fuelNotes" type="text" placeholder="Discounts, card promo, or fill-up notes" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
         </div>
         <div class="space-y-2 pt-1">
           <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
@@ -2117,8 +2125,11 @@
             <tr class="hover:bg-slate-50/80">
               <td class="py-3 px-4 text-slate-500 tabular-nums whitespace-nowrap">${f.date}</td>
               <td class="py-3 px-4 font-medium text-slate-900">
-                ${escapeHtml(f.station || 'Fuel Fill-Up')}
-                ${f.country === 'MY' ? '<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-800">MY</span>' : ''}
+                <div>
+                  ${escapeHtml(f.station || 'Fuel Fill-Up')}
+                  ${f.country === 'MY' ? '<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-800">MY</span>' : ''}
+                </div>
+                ${f.notes ? `<div class="text-[11px] font-normal text-slate-500 mt-0.5">${escapeHtml(f.notes)}</div>` : ''}
               </td>
               <td class="py-3 px-4 text-slate-600 tabular-nums whitespace-nowrap">${fmtDist(f.odometer)}</td>
               <td class="py-3 px-4 text-right tabular-nums whitespace-nowrap">${f.liters.toFixed(3)} L</td>
@@ -2287,7 +2298,7 @@
         return;
       }
       document.getElementById('modalFuelTitle').textContent = 'Log Fuel Fill-Up';
-      document.getElementById('fuelScanStatus').textContent = 'Auto-fill station, RON, liters, date & total';
+      document.getElementById('fuelScanStatus').textContent = 'Auto-fill station, RON, liters, date, total & discounts';
       document.getElementById('fuelEditId').value = '';
       const bSel = document.getElementById('fuelBikeId');
       bSel.innerHTML = state.bikes.map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('');
@@ -2298,6 +2309,11 @@
       document.getElementById('fuelOdo').value = bike ? bike.odometer : 0;
       document.getElementById('fuelLiters').value = '';
       document.getElementById('fuelCost').value = '';
+      document.getElementById('fuelNotes').value = '';
+      const rawWrap = document.getElementById('fuelRawTextWrap');
+      const rawPre = document.getElementById('fuelRawTextPreview');
+      if (rawWrap) rawWrap.classList.add('hidden');
+      if (rawPre) { rawPre.textContent = ''; rawPre.classList.add('hidden'); }
       document.getElementById('fuelFullTank').checked = true;
       document.getElementById('fuelSyncFinance').checked = true;
       setPendingFuelReceipt('');
@@ -2343,6 +2359,7 @@
         document.getElementById('fuelFxRate').value = Number(f.fxRate || 0.3).toFixed(4);
         document.getElementById('fuelFxStatus').textContent = 'Saved rate (editable)';
       }
+      document.getElementById('fuelNotes').value = f.notes || '';
       document.getElementById('fuelFullTank').checked = f.fullTank !== false;
       document.getElementById('fuelSyncFinance').checked = Boolean(f.txId);
       setPendingFuelReceipt('');
@@ -2379,7 +2396,18 @@
     document.querySelectorAll('.nav-tab').forEach(btn => {
       btn.addEventListener('click', () => {
         const targetTab = btn.dataset.tab;
+        if (state.activeTab === targetTab) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          if (targetTab === 'personal') {
+            const lockCfg = loadPersonalLockConfig();
+            if (lockCfg.enabled && !personalUnlocked) {
+              unlockWithBiometrics();
+            }
+          }
+          return;
+        }
         switchTab(targetTab);
+        window.scrollTo({ top: 0, behavior: 'instant' });
         if (targetTab === 'personal') {
           const lockCfg = loadPersonalLockConfig();
           if (lockCfg.enabled && !personalUnlocked) {
@@ -2948,19 +2976,34 @@
       const bike = state.bikes.find(b => b.id === e.target.value);
       document.getElementById('fuelOdo').value = bike ? bike.odometer : 0;
     });
+    function extractDiscountTotalFromNotes(notes) {
+      if (!notes) return 0;
+      let totalDisc = 0;
+      const amtRe = /(?:RM|SGD|S\$|\$)\s*(\d{1,3}(?:\.\d{2}))/gi;
+      for (const m of String(notes).matchAll(amtRe)) {
+        const val = parseFloat(m[1]);
+        if (val > 0 && val < 500) totalDisc += val;
+      }
+      return Math.round(totalDisc * 100) / 100;
+    }
     function updateFuelPerLiter() {
       const country = document.getElementById('fuelCountry').value;
       const l = parseFloat(document.getElementById('fuelLiters').value);
       const rawCost = parseFloat(document.getElementById('fuelCost').value) || 0;
+      const notes = document.getElementById('fuelNotes')?.value || '';
+      const discountAmt = extractDiscountTotalFromNotes(notes);
+      const grossRawCost = rawCost + discountAmt;
       const rate = parseFloat(document.getElementById('fuelFxRate').value) || 0.3;
       const sgdCost = country === 'MY' ? (rawCost * rate) : rawCost;
+      const grossSgdCost = country === 'MY' ? (grossRawCost * rate) : grossRawCost;
       if (country === 'MY') {
         document.getElementById('fuelConvertedSgd').textContent = `S$${sgdCost.toFixed(2)}`;
       }
-      if (l > 0 && rawCost >= 0) {
+      if (l > 0 && grossRawCost >= 0) {
+        const discTag = discountAmt > 0 ? ` (before ${country === 'MY' ? 'RM ' : 'S$'}${discountAmt.toFixed(2)} disc)` : '';
         document.getElementById('fuelPerLiterPreview').textContent = country === 'MY'
-          ? `RM ${(rawCost / l).toFixed(2)}/L (S$${(sgdCost / l).toFixed(2)}/L)`
-          : `${fmtMoney(sgdCost / l)} / L`;
+          ? `RM ${(grossRawCost / l).toFixed(2)}/L (S$${(grossSgdCost / l).toFixed(2)}/L)${discTag}`
+          : `${fmtMoney(grossSgdCost / l)} / L${discTag}`;
       } else {
         document.getElementById('fuelPerLiterPreview').textContent = '—';
       }
@@ -3017,31 +3060,232 @@
         parsedDate = `${yr}-${monthNames[textDateMatch[2]]}-${textDateMatch[1].padStart(2,'0')}`;
       }
 
-      // 5. Detect volume (liters)
-      let liters = '';
-      const litMatch = upper.match(/(\d{1,3}(?:\.\d{1,3})?)\s*(?:L|LTR|LITRE|LITRES|LITER|LITERS)\b/) ||
-                       upper.match(/(?:VOL|VOLUME|QTY|LITRE|LITRES)[:\s]+(\d{1,3}(?:\.\d{1,3})?)/);
-      if (litMatch && parseFloat(litMatch[1]) > 0 && parseFloat(litMatch[1]) < 150) {
-        liters = parseFloat(litMatch[1]).toFixed(3);
-      }
+      // 5. Detect volume (liters) - keep single-line "QTY 10.250 PRICE 2.850" while avoiding unit prices
+      const lines = text.split(/\r?\n/).map(l => l.trim().replace(/\s+/g, ' ')).filter(Boolean);
+      const normNum = str => parseFloat(String(str).replace(',', '.'));
+      const stripUnitPrices = (upLine) => upLine
+        .replace(/(?:RM|SGD|S\$|\$|PRICE[:\s]*)?\s*\d{1,2}[.,]\d{2,3}\s*(?:\/\s*(?:L|LTR|LITRE?S?|LITER?S?)\b|PER\s+(?:L|LTR|LITRE?S?|LITER?S?)\b)/g, ' ')
+        .replace(/(?:@|UNIT(?:\s*PRICE)?[:\s=]*|PRICE[:\s=]*|RATE[:\s=]*)\s*(?:RM|SGD|S\$|\$)?\s*\d{1,2}[.,]\d{2,3}\b/g, ' ');
+      const isBadVolLine = (upLine) => /\b(?:ODOMETER|ODO|KM|MILEAGE|PHONE|TEL|FAX|GST\s*REG|REG\s*NO|RECEIPT|INVOICE|DATE|TIME|PUMP\s*NO|NOZZLE|CARD|VISA|MASTER|NETS|AUTH|APPROVAL|REF|TERM)\b/.test(upLine);
+      const isPriceOnlyLine = (upLine) => /\b(?:UNIT\s*PRICE|PRICE|RATE|COST\s*\/\s*L|PER\s*L(?:ITRE|ITER)?|SGD\s*\/\s*L|RM\s*\/\s*L|S\$\s*\/\s*L|\$\s*\/\s*L)\b/.test(upLine)
+        && !/\b(?:VOL(?:UME)?|QTY|LITRE?S?|LITER?S?|LTR|LTRS)\b/.test(upLine);
 
-      // 6. Detect total cost
-      let total = '';
-      const totalPatterns = [
-        /(?:TOTAL\s*(?:AMOUNT|DUE|PAID|RM|SGD|S\$)?|NET\s*TOTAL|AMOUNT\s*PAID|GRAND\s*TOTAL)[:\s]*(?:RM|SGD|S\$|\$)?\s*(\d{1,4}\.\d{2})/,
-        /(?:RM|SGD|S\$)\s*(\d{1,4}\.\d{2})/
-      ];
-      for (const pat of totalPatterns) {
-        const m = upper.match(pat);
-        if (m && parseFloat(m[1]) > 0) {
-          total = parseFloat(m[1]).toFixed(2);
-          break;
+      let liters = '';
+      // Pass 1: explicit volume/qty label or number directly with L/LTR/LITRE/LITER unit (after stripping unit prices)
+      for (let i = 0; i < lines.length; i++) {
+        const upLine = stripUnitPrices(lines[i].toUpperCase());
+        if (isBadVolLine(upLine) && !/\b(?:VOL|VOLUME|QTY|LITRE?S?|LTR)\b/.test(upLine)) continue;
+
+        const m = upLine.match(/\b(\d{1,3}[.,]\d{1,3})\s*(?:L|LTR|LTRS|LITRE?S?|LITER?S?)(?![A-Z])/) ||
+                  upLine.match(/(?:VOL(?:UME)?|QTY|LITRE?S?|LITER?S?|LTR)\s*(?:\(\s*L(?:TR|ITRE?S?)?\s*\))?[:\s=]+(\d{1,3}[.,]\d{3})[1I|]?(?![\dA-Z])/) ||
+                  upLine.match(/(?:VOL(?:UME)?|QTY|LITRE?S?|LITER?S?|LTR)\s*(?:\(\s*L(?:TR|ITRE?S?)?\s*\))?[:\s=]+(\d{1,3}[.,]\d{1,2})\b/) ||
+                  upLine.match(/(?:VOL(?:UME)?|QTY)\s*(?:\(\s*L\s*\))?[:\s=]+(\d{1,3})(?![\d.,])/);
+        if (m) {
+          const val = normNum(m[1]);
+          if (val > 0 && val < 150) {
+            liters = val.toFixed(3);
+            break;
+          }
+        }
+        // Handle wrapped label like "VOLUME (L)" followed by "10.250" on the next line
+        if (/^(?:VOL(?:UME)?|QTY|LITRE?S?|LTR)\b/.test(upLine) && !/\d/.test(upLine) && i + 1 < lines.length) {
+          const nextUp = stripUnitPrices(lines[i + 1].toUpperCase());
+          const nm = nextUp.match(/^\s*(\d{1,3}[.,]\d{1,3})\b/);
+          if (nm) {
+            const val = normNum(nm[1]);
+            if (val > 0 && val < 150) {
+              liters = val.toFixed(3);
+              break;
+            }
+          }
+        }
+      }
+      // Pass 2: collect all non-price 3-decimal candidates; pick the best one (never cost-per-litre)
+      if (!liters) {
+        const candidates = [];
+        for (const rawLine of lines) {
+          const origUp = rawLine.toUpperCase();
+          if (isBadVolLine(origUp) || isPriceOnlyLine(origUp)) continue;
+          const upLine = stripUnitPrices(origUp);
+          const allMatches = [...upLine.matchAll(/(?:^|[^\d.$@])(\d{1,3}[.,]\d{3})(?!\d|\s*\/\s*L)/g)];
+          for (const m of allMatches) {
+            const val = normNum(m[1]);
+            if (val >= 0.5 && val < 100) {
+              candidates.push({ val, line: origUp, exact: true });
+            }
+          }
+          // Handle OCR reading trailing "L" directly after 3 decimals as "1" / "I" / "|" (e.g. "4.217L" -> "4.2171")
+          const mangledLMatches = [...upLine.matchAll(/(?:^|[^\d.$@])(\d{1,3}[.,]\d{3})[1I|](?![\dA-Z])/g)];
+          for (const m of mangledLMatches) {
+            const val = normNum(m[1]);
+            if (val >= 0.5 && val < 100) {
+              candidates.push({ val, line: origUp, exact: false });
+            }
+          }
+        }
+        if (candidates.length === 1) {
+          liters = candidates[0].val.toFixed(3);
+        } else if (candidates.length > 1) {
+          const labeled = candidates.find(c => /\b(?:VOL|QTY|LTR|LITRE|LITER|FUEL)\b/.test(c.line));
+          if (labeled) {
+            liters = labeled.val.toFixed(3);
+          } else {
+            candidates.sort((a, b) => b.val - a.val);
+            liters = candidates[0].val.toFixed(3);
+          }
         }
       }
 
-      return { country, brand, ronHint, parsedDate, liters, total };
+      // 6. Detect total cost - never match SUBTOTAL, tolerate words like "(INCL. GST)" & OCR typos
+      let total = '';
+      const amtExtractRe = /(?:RM|SGD|S\$|\$|(?<=\s)S)?\s*(\d{1,4}[.,]\d{2})\b/g;
+      const extractLineAmount = (upLine) => {
+        const matches = [...upLine.matchAll(amtExtractRe)];
+        if (!matches.length) return 0;
+        const last = matches[matches.length - 1][1];
+        const v = normNum(last);
+        return (v > 0 && v < 1000) ? v : 0;
+      };
+      const isBadTotalLine = (upLine) => /\b(?:SUB[\s-]*TOTAL|DISCOUNT|DISC\.?|REBATE|SAVINGS?|VOUCHER|COUPON|SUBSIDY|BUDI|ROUNDING|CHANGE|GST|TAX|CASH\s*TENDERED|TENDERED|POINT|BALANCE|PRICE)\b/.test(upLine);
+
+      const totalPriorityRes = [
+        /\b(?:GRAND\s*TOTAL|NET\s*TOTAL|TOTAL\s*PAYABLE|AMOUNT\s*PAID|TOTAL\s*PAID|AMOUNT\s*DUE|TOTAL\s*DUE)\b/,
+        /\bTOTAL\s*(?:AMOUNT|INCL\.?\s*GST|\(\s*(?:SGD|MYR|RM|S\$)\s*\)|RM|SGD|S\$)/,
+        /\bTOTAL\b/
+      ];
+      for (const re of totalPriorityRes) {
+        let matched = 0;
+        for (let i = 0; i < lines.length; i++) {
+          const upLine = lines[i].toUpperCase();
+          if (isBadTotalLine(upLine)) continue;
+          if (!re.test(upLine)) continue;
+          let amt = extractLineAmount(upLine);
+          // Handle wrapped label where amount sits on the very next line
+          if (!amt && i + 1 < lines.length) {
+            const nextUp = lines[i + 1].toUpperCase();
+            if (!isBadTotalLine(nextUp)) amt = extractLineAmount(nextUp);
+          }
+          if (amt > 0) {
+            matched = amt;
+            break;
+          }
+        }
+        if (matched > 0) {
+          total = matched.toFixed(2);
+          break;
+        }
+      }
+      if (!total) {
+        for (const rawLine of lines) {
+          const upLine = rawLine.toUpperCase();
+          if (isBadTotalLine(upLine)) continue;
+          if (/(?:RM|SGD|S\$)\s*\d{1,4}[.,]\d{2}/.test(upLine)) {
+            const amt = extractLineAmount(upLine);
+            if (amt > 0) {
+              total = amt.toFixed(2);
+              break;
+            }
+          }
+        }
+      }
+
+      // 7. Detect discounts, rebates, promos, vouchers, or subsidies
+      const discounts = [];
+      const seenDisc = new Set();
+      const currencyPrefix = country === 'MY' ? 'RM ' : 'S$';
+      const discKeywordRe = /\b(?:DISCOUNT|DISC\.?|REBATE|SAVINGS?|PROMO(?:TION)?|VOUCHER|COUPON|CASH\s*BACK|SUBSIDY|BUDI\s*95|BUDI|SITE\s*DISC|CARD\s*DISC|MEMBER\s*DISC|LESS|DEDUCTION|REDUCTION)\b|\d+(?:\.\d{1,2})?\s*%\s*OFF\b|\bOFF\s*(?:RM|SGD|S\$|\$)?\s*\d/i;
+      const skipDiscRe = /\b(?:SUBTOTAL|SUB-TOTAL|TOTAL\s*DUE|GRAND\s*TOTAL|AMOUNT\s*PAID|NET\s*TOTAL|GST|TAX|CHANGE|CASH\s*TENDERED|TENDERED|OFFICE|OFFER\s*ENDS)\b/i;
+
+      for (const rawLine of text.split(/\r?\n/)) {
+        const line = rawLine.trim().replace(/\s+/g, ' ');
+        if (!line || skipDiscRe.test(line)) continue;
+        if (!discKeywordRe.test(line)) continue;
+
+        const pctMatch = line.match(/(\d{1,2}(?:\.\d{1,2})?)\s*%/);
+        const amtMatch = line.match(/([-(]?)\s*(?:RM|SGD|S\$|\$)?\s*(\d{1,3}(?:\.\d{2}))\s*\)?(?!\s*%)/i);
+        const hasNegativeAmt = amtMatch && (amtMatch[1] === '-' || amtMatch[1] === '(' || /-\s*(?:RM|SGD|S\$|\$)?\s*\d+\.\d{2}/i.test(line));
+        const amtVal = amtMatch ? parseFloat(amtMatch[2]) : 0;
+
+        if (!pctMatch && !(amtVal > 0 && amtVal < 200)) continue;
+
+        let label = 'Discount';
+        if (/BUDI/i.test(line)) label = 'BUDI95 subsidy';
+        else if (/SUBSIDY/i.test(line)) label = 'Subsidy';
+        else if (/SITE\s*DISC/i.test(line)) label = 'Site discount';
+        else if (/CARD\s*DISC|CREDIT\s*CARD|BANK/i.test(line)) label = 'Card discount';
+        else if (/MEMBER|LOYALTY|BONUSLINK|SMILE|ESCAPE|MESRA|SHELL\s*GO/i.test(line)) label = 'Member discount';
+        else if (/CASH\s*BACK/i.test(line)) label = 'Cashback';
+        else if (/VOUCHER|COUPON/i.test(line)) label = 'Voucher';
+        else if (/REBATE/i.test(line)) label = 'Rebate';
+        else if (/PROMO/i.test(line)) label = 'Promo discount';
+        else if (/SAVING/i.test(line)) label = 'Savings';
+
+        const parts = [];
+        if (pctMatch) parts.push(`${pctMatch[1]}%`);
+        if (amtVal > 0 && amtVal < 200) {
+          parts.push(`${hasNegativeAmt ? '-' : ''}${currencyPrefix}${amtVal.toFixed(2)}`);
+        }
+        const entry = parts.length ? `${label}: ${parts.join(' (')}${parts.length > 1 ? ')' : ''}` : label;
+        const dedupeKey = `${label}|${pctMatch ? pctMatch[1] : ''}|${amtVal > 0 ? amtVal.toFixed(2) : ''}`;
+        if (!seenDisc.has(dedupeKey)) {
+          seenDisc.add(dedupeKey);
+          discounts.push(entry);
+        }
+      }
+
+      return { country, brand, ronHint, parsedDate, liters, total, discounts };
     }
 
+    async function preprocessReceiptForOCR(file) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          try {
+            const maxDim = 1800;
+            let w = img.naturalWidth || img.width;
+            let h = img.naturalHeight || img.height;
+            if (w > maxDim || h > maxDim) {
+              const scale = maxDim / Math.max(w, h);
+              w = Math.round(w * scale);
+              h = Math.round(h * scale);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const imgData = ctx.getImageData(0, 0, w, h);
+            const d = imgData.data;
+            const contrast = 1.25;
+            for (let i = 0; i < d.length; i += 4) {
+              const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+              const adj = Math.max(0, Math.min(255, (gray - 128) * contrast + 128));
+              d[i] = d[i + 1] = d[i + 2] = adj;
+            }
+            ctx.putImageData(imgData, 0, 0);
+            URL.revokeObjectURL(url);
+            canvas.toBlob(blob => resolve(blob || file), 'image/png');
+          } catch (err) {
+            URL.revokeObjectURL(url);
+            resolve(file);
+          }
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          resolve(file);
+        };
+        img.src = url;
+      });
+    }
+
+    document.getElementById('btnToggleFuelRawText')?.addEventListener('click', () => {
+      const pre = document.getElementById('fuelRawTextPreview');
+      const btn = document.getElementById('btnToggleFuelRawText');
+      if (!pre || !btn) return;
+      const hidden = pre.classList.toggle('hidden');
+      btn.textContent = hidden ? 'Show raw scan text' : 'Hide raw scan text';
+    });
     document.getElementById('fuelReceiptInput').addEventListener('change', async e => {
       const file = e.target.files[0];
       if (!file) return;
@@ -3057,14 +3301,25 @@
       }
       statusEl.textContent = 'Scanning receipt... 0%';
       try {
-        const result = await Tesseract.recognize(file, 'eng', {
+        const ocrInput = await preprocessReceiptForOCR(file);
+        const result = await Tesseract.recognize(ocrInput, 'eng', {
           logger: m => {
             if (m.status === 'recognizing text' && typeof m.progress === 'number') {
               statusEl.textContent = `Scanning receipt... ${Math.round(m.progress * 100)}%`;
             }
           }
         });
-        const parsed = parseFuelReceiptText(result?.data?.text || '');
+        const rawScanText = (result?.data?.text || '').trim();
+        const rawWrap = document.getElementById('fuelRawTextWrap');
+        const rawPre = document.getElementById('fuelRawTextPreview');
+        const rawBtn = document.getElementById('btnToggleFuelRawText');
+        if (rawScanText && rawWrap && rawPre && rawBtn) {
+          rawPre.textContent = rawScanText;
+          rawPre.classList.add('hidden');
+          rawBtn.textContent = 'Show raw scan text';
+          rawWrap.classList.remove('hidden');
+        }
+        const parsed = parseFuelReceiptText(rawScanText);
         const found = [];
 
         if (parsed.country) {
@@ -3096,6 +3351,17 @@
           document.getElementById('fuelCost').value = parsed.total;
           found.push(activeCountry === 'MY' ? `RM ${parsed.total}` : `S$${parsed.total}`);
         }
+        if (Array.isArray(parsed.discounts) && parsed.discounts.length > 0) {
+          const notesEl = document.getElementById('fuelNotes');
+          const discSummary = parsed.discounts.join(', ');
+          const existingNotes = notesEl.value.trim();
+          if (!existingNotes) {
+            notesEl.value = discSummary;
+          } else if (!existingNotes.toLowerCase().includes(discSummary.toLowerCase())) {
+            notesEl.value = `${existingNotes} • ${discSummary}`;
+          }
+          found.push(discSummary);
+        }
         updateFuelPerLiter();
 
         if (found.length > 0) {
@@ -3122,6 +3388,7 @@
     document.getElementById('fuelLiters').addEventListener('input', updateFuelPerLiter);
     document.getElementById('fuelCost').addEventListener('input', updateFuelPerLiter);
     document.getElementById('fuelFxRate').addEventListener('input', updateFuelPerLiter);
+    document.getElementById('fuelNotes').addEventListener('input', updateFuelPerLiter);
     document.getElementById('formFuel').addEventListener('submit', e => {
       e.preventDefault();
       const editId = document.getElementById('fuelEditId').value;
@@ -3136,6 +3403,7 @@
       const brand = document.getElementById('fuelStationBrand').value;
       const grade = document.getElementById('fuelRon').value;
       const stationLabel = grade ? `${brand} (${grade})` : brand;
+      const notes = document.getElementById('fuelNotes').value.trim();
       const fullTank = document.getElementById('fuelFullTank').checked;
       const syncFinance = document.getElementById('fuelSyncFinance').checked;
 
@@ -3146,7 +3414,8 @@
       const existing = editId ? state.fuelLogs.find(x => x.id === editId) : null;
       let txId = existing ? existing.txId : null;
       const fxNote = country === 'MY' ? ` • RM ${rawCost.toFixed(2)} @ ${fxRate.toFixed(4)}` : '';
-      const txDesc = `Fuel: ${stationLabel} ${country} (${liters.toFixed(3)} L${fxNote})`;
+      const noteSuffix = notes ? ` — ${notes}` : '';
+      const txDesc = `Fuel: ${stationLabel} ${country} (${liters.toFixed(3)} L${fxNote})${noteSuffix}`;
 
       const existingFuel = editId ? (state.fuelLogs || []).find(x => x.id === editId) : null;
       const fuelReceiptId = '';
@@ -3192,6 +3461,7 @@
         fxRate: country === 'MY' ? fxRate : 1,
         fullTank,
         station: stationLabel,
+        notes,
         txId,
         receiptId: fuelReceiptId
       };
@@ -4076,7 +4346,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       applyTheme();
-      switchTab(state.activeTab || 'dashboard');
+      switchTab('dashboard');
     });
     document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
     document.addEventListener('gesturechange', e => e.preventDefault(), { passive: false });
