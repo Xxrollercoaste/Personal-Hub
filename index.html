@@ -465,12 +465,13 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
               <div>
                 <h4 class="text-base font-semibold text-slate-900">Fuel Economy Trend</h4>
-                <p class="text-xs text-slate-500">Efficiency per full-tank fill-up over time</p>
+                <p id="fuelChartSubtitle" class="text-xs text-slate-500">Efficiency per full-tank fill-up over time</p>
               </div>
               <div class="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-xl self-start sm:self-auto" role="group" aria-label="Fuel chart timeframe">
                 <button type="button" data-fuel-range="1m" class="fuel-range-btn px-3 py-1 rounded-lg text-xs font-medium transition-colors">1 Month</button>
                 <button type="button" data-fuel-range="3m" class="fuel-range-btn px-3 py-1 rounded-lg text-xs font-medium transition-colors">3 Months</button>
                 <button type="button" data-fuel-range="1y" class="fuel-range-btn px-3 py-1 rounded-lg text-xs font-medium transition-colors">1 Year</button>
+                <button type="button" data-fuel-range="all" class="fuel-range-btn px-3 py-1 rounded-lg text-xs font-medium transition-colors">All</button>
               </div>
             </div>
             <div class="relative h-64">
@@ -1088,7 +1089,10 @@
         </div>
         <div id="fuelMyrBox" class="hidden rounded-xl border border-amber-200 bg-amber-50/70 p-3 space-y-2">
           <div class="flex items-center justify-between gap-2 text-xs">
-            <span id="fuelFxStatus" class="font-medium text-amber-800">Fetching MYR → SGD rate...</span>
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span id="fuelFxStatus" class="font-medium text-amber-800 truncate">Fetching MYR → SGD rate...</span>
+              <button id="btnRefreshFuelFx" type="button" title="Refresh rate for selected date" class="shrink-0 p-0.5 rounded hover:bg-amber-200/70 text-amber-700"><i data-lucide="refresh-cw" class="w-3 h-3"></i></button>
+            </div>
             <div class="flex items-center gap-1">
               <span class="text-slate-600">1 MYR =</span>
               <input id="fuelFxRate" type="number" inputmode="decimal" min="0.01" step="0.0001" value="0.3000" class="w-20 px-2 py-0.5 rounded-lg border border-amber-300 bg-white text-xs font-semibold tabular-nums text-right" />
@@ -1361,7 +1365,7 @@
     let cashFlowChart = null;
     let categoryChart = null;
     let fuelChart = null;
-    let fuelChartRange = '3m';
+    let fuelChartRange = 'all';
     let catChartRange = 'month';
     let confirmCallback = null;
     let currentTxType = 'expense';
@@ -2158,60 +2162,91 @@
         btn.classList.toggle('text-slate-600', !active);
       });
 
-      if (typeof Chart === 'undefined') return;
-      const canvas = document.getElementById('chartFuelEconomy');
-      if (!canvas) return;
+      const subEl = document.getElementById('fuelChartSubtitle');
+      const totalEconCount = logsAsc.filter(f => Number(econMap[f.id]) > 0).length;
 
-      const cutoff = new Date();
-      if (fuelChartRange === '1m') cutoff.setMonth(cutoff.getMonth() - 1);
-      else if (fuelChartRange === '3m') cutoff.setMonth(cutoff.getMonth() - 3);
-      else cutoff.setFullYear(cutoff.getFullYear() - 1);
-      const cutoffStr = cutoff.toISOString().slice(0, 10);
+      let cutoffStr = '';
+      if (fuelChartRange !== 'all') {
+        const cutoff = new Date();
+        if (fuelChartRange === '1m') cutoff.setMonth(cutoff.getMonth() - 1);
+        else if (fuelChartRange === '3m') cutoff.setMonth(cutoff.getMonth() - 3);
+        else cutoff.setFullYear(cutoff.getFullYear() - 1);
+        cutoffStr = cutoff.toISOString().slice(0, 10);
+      }
 
-      const points = logsAsc.filter(f => econMap[f.id] && f.date >= cutoffStr);
+      const points = logsAsc.filter(f => Number(econMap[f.id]) > 0 && (!cutoffStr || f.date >= cutoffStr));
       const labels = points.map(f => f.date);
       const values = points.map(f => Number(econMap[f.id].toFixed(2)));
 
-      const ctx = canvas.getContext('2d');
-      if (fuelChart) fuelChart.destroy();
-      fuelChart = new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels: labels.length ? labels : ['No fill-ups in range'],
-          datasets: [{
-            label: `Economy (${state.settings.unit}/L)`,
-            data: values.length ? values : [0],
-            borderColor: '#f59e0b',
-            backgroundColor: 'rgba(245, 158, 11, 0.14)',
-            fill: true,
-            tension: 0.3,
-            pointRadius: values.length ? 4 : 0,
-            pointHoverRadius: 6,
-            borderWidth: 2.5
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: {
-              position: 'bottom',
-              labels: { color: isDarkMode() ? '#cbd5e1' : '#475569', boxWidth: 12, usePointStyle: true }
-            }
+      if (subEl) {
+        if (totalEconCount === 0) {
+          subEl.textContent = logsAsc.length < 2
+            ? 'Log at least 2 full-tank fill-ups to plot economy'
+            : 'Check that both fill-ups have Full tank checked & increasing odometer readings';
+        } else if (points.length === 0) {
+          subEl.textContent = `No fill-ups in this range (${totalEconCount} total — try All)`;
+        } else if (points.length === 1) {
+          subEl.textContent = `1 data point (${values[0].toFixed(1)} ${state.settings.unit}/L) — add 1 more fill-up for a trend line`;
+        } else {
+          subEl.textContent = `${points.length} full-tank economy points plotted`;
+        }
+      }
+
+      if (typeof Chart === 'undefined') return;
+      const garageView = document.getElementById('view-garage');
+      if (garageView && garageView.classList.contains('hidden')) return;
+      const canvas = document.getElementById('chartFuelEconomy');
+      if (!canvas) return;
+
+      const draw = () => {
+        const ctx = canvas.getContext('2d');
+        if (fuelChart) fuelChart.destroy();
+        const minVal = values.length ? Math.max(0, Math.floor(Math.min(...values) - 5)) : 0;
+        const maxVal = values.length ? Math.ceil(Math.max(...values) + 5) : 10;
+        fuelChart = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: labels.length ? labels : ['No fill-ups in range'],
+            datasets: [{
+              label: `Economy (${state.settings.unit}/L)`,
+              data: values.length ? values : [0],
+              borderColor: '#f59e0b',
+              backgroundColor: 'rgba(245, 158, 11, 0.14)',
+              fill: values.length > 1,
+              tension: 0.3,
+              pointRadius: values.length ? 5 : 0,
+              pointHoverRadius: 7,
+              pointBackgroundColor: '#f59e0b',
+              borderWidth: 2.5
+            }]
           },
-          scales: {
-            y: {
-              beginAtZero: false,
-              ticks: { color: isDarkMode() ? '#94a3b8' : '#64748b' },
-              grid: { color: isDarkMode() ? '#1e293b' : '#f1f5f9' }
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: { color: isDarkMode() ? '#cbd5e1' : '#475569', boxWidth: 12, usePointStyle: true }
+              }
             },
-            x: {
-              ticks: { color: isDarkMode() ? '#94a3b8' : '#64748b' },
-              grid: { display: false }
+            scales: {
+              y: {
+                beginAtZero: values.length === 0,
+                suggestedMin: minVal,
+                suggestedMax: maxVal,
+                ticks: { color: isDarkMode() ? '#94a3b8' : '#64748b' },
+                grid: { color: isDarkMode() ? '#1e293b' : '#f1f5f9' }
+              },
+              x: {
+                ticks: { color: isDarkMode() ? '#94a3b8' : '#64748b' },
+                grid: { display: false }
+              }
             }
           }
-        }
-      });
+        });
+      };
+      requestAnimationFrame(draw);
     }
 
     const STATIONS_BY_COUNTRY = {
@@ -2257,21 +2292,43 @@
     }
 
     async function fetchMyrToSgdRate(dateStr) {
+      const targetDate = dateStr || todayISO();
       const statusEl = document.getElementById('fuelFxStatus');
       const rateEl = document.getElementById('fuelFxRate');
-      statusEl.textContent = `Fetching rate for ${dateStr}...`;
+      if (!statusEl || !rateEl) return;
+      statusEl.textContent = `Fetching rate for ${targetDate}...`;
       try {
-        let res = await fetch(`https://api.frankfurter.app/${dateStr}?from=MYR&to=SGD`);
-        let label = `Rate for ${dateStr}`;
-        if (!res.ok) {
-          res = await fetch('https://api.frankfurter.app/latest?from=MYR&to=SGD');
-          label = 'Latest market rate';
-        }
+        const res = await fetch(`https://api.frankfurter.app/${targetDate}?from=MYR&to=SGD`);
         if (res.ok) {
           const data = await res.json();
           if (data && data.rates && data.rates.SGD) {
             rateEl.value = Number(data.rates.SGD).toFixed(4);
-            statusEl.textContent = `${label} (${data.date || dateStr})`;
+            statusEl.textContent = `Rate on ${data.date || targetDate}`;
+            updateFuelPerLiter();
+            return;
+          }
+        }
+      } catch (e) {}
+      try {
+        const backupRes = await fetch(`https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@${targetDate}/v1/currencies/myr.json`);
+        if (backupRes.ok) {
+          const data = await backupRes.json();
+          const sgd = data && data.myr && data.myr.sgd;
+          if (sgd) {
+            rateEl.value = Number(sgd).toFixed(4);
+            statusEl.textContent = `Rate on ${data.date || targetDate}`;
+            updateFuelPerLiter();
+            return;
+          }
+        }
+      } catch (e) {}
+      try {
+        const latestRes = await fetch('https://api.frankfurter.app/latest?from=MYR&to=SGD');
+        if (latestRes.ok) {
+          const data = await latestRes.json();
+          if (data && data.rates && data.rates.SGD) {
+            rateEl.value = Number(data.rates.SGD).toFixed(4);
+            statusEl.textContent = `Latest rate (${data.date || 'today'})`;
             updateFuelPerLiter();
             return;
           }
@@ -3266,7 +3323,8 @@
             }
             ctx.putImageData(imgData, 0, 0);
             URL.revokeObjectURL(url);
-            canvas.toBlob(blob => resolve(blob || file), 'image/png');
+            const dataUrl = canvas.toDataURL('image/png');
+            resolve(dataUrl && dataUrl.startsWith('data:image/') ? dataUrl : file);
           } catch (err) {
             URL.revokeObjectURL(url);
             resolve(file);
@@ -3302,14 +3360,21 @@
       }
       statusEl.textContent = 'Scanning receipt... 0%';
       try {
-        const ocrInput = await preprocessReceiptForOCR(file);
-        const result = await Tesseract.recognize(ocrInput, 'eng', {
+        const runOcr = (input) => Tesseract.recognize(input, 'eng', {
           logger: m => {
             if (m.status === 'recognizing text' && typeof m.progress === 'number') {
               statusEl.textContent = `Scanning receipt... ${Math.round(m.progress * 100)}%`;
             }
           }
         });
+        let result;
+        try {
+          const ocrInput = await preprocessReceiptForOCR(file);
+          result = await runOcr(ocrInput);
+        } catch (firstErr) {
+          statusEl.textContent = 'Retrying scan with original photo...';
+          result = await runOcr(file);
+        }
         const rawScanText = (result?.data?.text || '').trim();
         const rawWrap = document.getElementById('fuelRawTextWrap');
         const rawPre = document.getElementById('fuelRawTextPreview');
@@ -3372,7 +3437,8 @@
           statusEl.textContent = 'Could not detect fields — please enter manually';
         }
       } catch (err) {
-        statusEl.textContent = 'Scan failed — please enter details manually';
+        const reason = err && err.message ? ` (${String(err.message).slice(0, 60)})` : '';
+        statusEl.textContent = `Scan failed${reason} — enter manually`;
       }
       e.target.value = '';
     });
@@ -3388,6 +3454,9 @@
     });
     document.getElementById('fuelLiters').addEventListener('input', updateFuelPerLiter);
     document.getElementById('fuelCost').addEventListener('input', updateFuelPerLiter);
+    document.getElementById('btnRefreshFuelFx')?.addEventListener('click', () => {
+      fetchMyrToSgdRate(document.getElementById('fuelDate').value || todayISO());
+    });
     document.getElementById('fuelFxRate').addEventListener('input', updateFuelPerLiter);
     document.getElementById('fuelNotes').addEventListener('input', updateFuelPerLiter);
     document.getElementById('formFuel').addEventListener('submit', e => {
