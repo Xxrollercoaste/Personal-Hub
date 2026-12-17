@@ -19,6 +19,9 @@
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -804,28 +807,28 @@
 
       <div class="border-t border-slate-200 pt-4 space-y-3">
         <div class="flex items-center justify-between">
-          <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">GitHub Gist Cloud Sync</div>
-          <span id="gistSyncStatus" class="text-[11px] font-medium text-slate-400">Not connected</span>
+          <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Google Account Sync</div>
+          <span id="fbSyncStatus" class="text-[11px] font-medium text-slate-400">Signed out</span>
         </div>
-        <div class="space-y-2.5">
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Personal Access Token (<code>gist</code> scope)</label>
-            <input id="gistToken" type="password" autocomplete="off" placeholder="ghp_... or github_pat_..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <div id="fbSignedOutView" class="space-y-2.5">
+          <button id="btnFbSignIn" type="button" class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium transition-colors">
+            <i data-lucide="cloud" class="w-4 h-4"></i>
+            <span>Sign in with Google</span>
+          </button>
+          <p class="text-[11px] text-slate-500 leading-snug">Sign in once on each device to sync your finances, bikes, fuel logs, and service history live via Firebase Firestore.</p>
+        </div>
+        <div id="fbSignedInView" class="hidden space-y-2.5">
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="min-w-0">
+              <div id="fbUserName" class="text-xs font-semibold text-slate-900 truncate">Google User</div>
+              <div id="fbUserEmail" class="text-[11px] text-slate-500 truncate"></div>
+            </div>
+            <span class="shrink-0 w-2 h-2 rounded-full bg-emerald-500" title="Live sync active"></span>
           </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Gist ID (leave blank to auto-create)</label>
-            <input id="gistId" type="text" autocomplete="off" placeholder="e.g. 9f8a7b6c5d4e3f2a1b0c" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnFbSyncNow" type="button" class="py-2 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700 transition-colors">Sync Now</button>
+            <button id="btnFbSignOut" type="button" class="py-2 px-3 rounded-xl border border-rose-200 hover:bg-rose-50 text-xs font-medium text-rose-600 transition-colors">Sign Out</button>
           </div>
-          <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
-            <input id="gistAutoSync" type="checkbox" checked class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
-            <span>Auto-sync in background (instant local loading)</span>
-          </label>
-          <div class="grid grid-cols-3 gap-2">
-            <button id="btnGistSave" type="button" class="py-2 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition-colors">Save Sync</button>
-            <button id="btnGistPull" type="button" class="py-2 px-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700 transition-colors">Pull Now</button>
-            <button id="btnGistPush" type="button" class="py-2 px-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700 transition-colors">Push Now</button>
-          </div>
-          <p class="text-[11px] text-slate-500 leading-snug">Your token stays only on this device. Push once on your first device to create a private Gist, then paste that same Gist ID on your other device.</p>
         </div>
       </div>
 
@@ -1263,40 +1266,76 @@
       return getDefaultState();
     }
 
-    const GIST_CONFIG_KEY = 'personalhub_gist_sync_v1';
-    const GIST_FILENAME = 'personal-hub-data.json';
-    let gistSyncTimer = null;
-    let gistSyncBusy = false;
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyA13YP4ENZM5L3U_BOyGZkjkSM7W6QkdkA",
+      authDomain: "personal-hub-xxrollercoaste.firebaseapp.com",
+      projectId: "personal-hub-xxrollercoaste",
+      storageBucket: "personal-hub-xxrollercoaste.firebasestorage.app",
+      messagingSenderId: "37176905473",
+      appId: "1:37176905473:web:9f6e314bb3506eba861500",
+      measurementId: "G-TVW6MDCFE0"
+    };
 
-    function loadGistConfig() {
-      try {
-        const raw = localStorage.getItem(GIST_CONFIG_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch {}
-      return { token: '', gistId: '', autoSync: true, lastSyncedAt: '' };
-    }
+    let fbAuth = null;
+    let fbDb = null;
+    let fbUser = null;
+    let fbUnsub = null;
+    let fbPushTimer = null;
+    let fbLastPushedAt = '';
 
-    function saveGistConfig(cfg) {
-      try {
-        localStorage.setItem(GIST_CONFIG_KEY, JSON.stringify(cfg));
-      } catch {}
-    }
-
-    function updateGistStatusText(msg, isError = false) {
-      const el = document.getElementById('gistSyncStatus');
+    function updateFbStatus(msg, tone = 'muted') {
+      const el = document.getElementById('fbSyncStatus');
       if (!el) return;
       el.textContent = msg;
-      el.className = `text-[11px] font-medium ${isError ? 'text-rose-600' : (msg.includes('Synced') || msg.includes('Connected') ? 'text-emerald-600' : 'text-slate-400')}`;
+      el.className = `text-[11px] font-medium ${tone === 'err' ? 'text-rose-600' : (tone === 'ok' ? 'text-emerald-600' : 'text-slate-400')}`;
     }
 
-    function scheduleGistPush() {
-      const cfg = loadGistConfig();
-      if (!cfg.token || !cfg.autoSync) return;
-      if (gistSyncTimer) clearTimeout(gistSyncTimer);
-      gistSyncTimer = setTimeout(() => {
-        gistSyncTimer = null;
-        pushToGist(true);
-      }, 500);
+    function updateFbAuthUI() {
+      const outView = document.getElementById('fbSignedOutView');
+      const inView = document.getElementById('fbSignedInView');
+      if (!outView || !inView) return;
+      if (fbUser) {
+        outView.classList.add('hidden');
+        inView.classList.remove('hidden');
+        document.getElementById('fbUserName').textContent = fbUser.displayName || 'Google User';
+        document.getElementById('fbUserEmail').textContent = fbUser.email || '';
+      } else {
+        outView.classList.remove('hidden');
+        inView.classList.add('hidden');
+        updateFbStatus('Signed out');
+      }
+    }
+
+    function getFbDocRef() {
+      if (!fbDb || !fbUser) return null;
+      return fbDb.collection('users').doc(fbUser.uid).collection('appData').doc('personalHub');
+    }
+
+    async function pushToFirestore(silent = false) {
+      const ref = getFbDocRef();
+      if (!ref) return;
+      try {
+        if (!silent) updateFbStatus('Syncing…');
+        const ts = state.updatedAt || new Date().toISOString();
+        state.updatedAt = ts;
+        fbLastPushedAt = ts;
+        await ref.set(state);
+        const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        updateFbStatus(`Synced ${t}`, 'ok');
+        if (!silent) showToast('Synced to Google account');
+      } catch (err) {
+        updateFbStatus(err && err.code === 'permission-denied' ? 'Rules blocked' : 'Sync failed', 'err');
+        if (!silent) showToast(`Sync failed: ${(err && err.message) || 'Check connection & Firestore rules'}`);
+      }
+    }
+
+    function scheduleFbPush() {
+      if (!fbUser || !fbDb) return;
+      if (fbPushTimer) clearTimeout(fbPushTimer);
+      fbPushTimer = setTimeout(() => {
+        fbPushTimer = null;
+        pushToFirestore(true);
+      }, 300);
     }
 
     function saveState(skipCloudPush = false) {
@@ -1306,7 +1345,7 @@
       } catch (e) {
         // Ignore storage errors in restricted environments
       }
-      if (!skipCloudPush) scheduleGistPush();
+      if (!skipCloudPush) scheduleFbPush();
     }
 
     // ==================== HELPERS ====================
@@ -2269,28 +2308,7 @@
     });
 
     purgeStoredReceipts();
-    (function initGistAutoPull() {
-      let lastAutoPullMs = 0;
-      const runAutoPull = () => {
-        const cfg = loadGistConfig();
-        if (!cfg.token || !cfg.gistId || cfg.autoSync === false || gistSyncTimer) return;
-        const now = Date.now();
-        if (now - lastAutoPullMs < 3000) return;
-        lastAutoPullMs = now;
-        pullFromGist(true, true);
-      };
-      runAutoPull();
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') {
-          runAutoPull();
-        } else if (gistSyncTimer) {
-          clearTimeout(gistSyncTimer);
-          gistSyncTimer = null;
-          pushToGist(true);
-        }
-      });
-      window.addEventListener('focus', runAutoPull);
-    })();
+    initFirebaseSync();
     document.getElementById('btnLogFuelBar').addEventListener('click', () => openFuelModal(state.selectedBikeId));
     document.getElementById('btnLogFuelForBike').addEventListener('click', () => openFuelModal(state.selectedBikeId));
     document.getElementById('fuelBikeId').addEventListener('change', e => {
@@ -2762,141 +2780,112 @@
       });
     }
 
-    async function pushToGist(silent = false) {
-      const cfg = loadGistConfig();
-      if (!cfg.token) {
-        if (!silent) showToast('Enter your GitHub token first');
-        return;
-      }
-      if (gistSyncBusy) return;
-      gistSyncBusy = true;
-      updateGistStatusText('Syncing…');
-      try {
-        const headers = {
-          'Authorization': `token ${cfg.token}`,
-          'Accept': 'application/vnd.github+json',
-          'Content-Type': 'application/json'
-        };
-        const payload = {
-          description: 'Personal Hub private backup',
-          files: {
-            [GIST_FILENAME]: { content: JSON.stringify(state, null, 2) }
+    function startFbLiveSync() {
+      if (fbUnsub) { fbUnsub(); fbUnsub = null; }
+      const ref = getFbDocRef();
+      if (!ref) return;
+      updateFbStatus('Connecting…');
+      ref.get().then(doc => {
+        if (doc.exists) {
+          const remote = doc.data();
+          if (remote && Array.isArray(remote.bikes) && Array.isArray(remote.transactions)) {
+            const rTime = remote.updatedAt ? Date.parse(remote.updatedAt) : 0;
+            const lTime = state.updatedAt ? Date.parse(state.updatedAt) : 0;
+            if (rTime > lTime || !lTime) {
+              if (!Array.isArray(remote.fuelLogs)) remote.fuelLogs = [];
+              state = remote;
+              saveState(true);
+              applyTheme();
+              renderAll();
+            } else if (lTime > rTime) {
+              pushToFirestore(true);
+            }
           }
-        };
-        let res;
-        if (cfg.gistId) {
-          res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cfg.gistId)}`, {
-            method: 'PATCH',
-            headers,
-            body: JSON.stringify({ files: payload.files })
-          });
         } else {
-          res = await fetch('https://api.github.com/gists', {
-            method: 'POST',
-            headers,
-            body: JSON.stringify({ ...payload, public: false })
-          });
+          // First time signing in — upload existing local data automatically
+          pushToFirestore(true);
         }
-        if (!res.ok) {
-          const errMsg = res.status === 401 ? 'Invalid token' : (res.status === 404 ? 'Gist ID not found' : `Error ${res.status}`);
-          throw new Error(errMsg);
-        }
-        const data = await res.json();
-        cfg.gistId = data.id || cfg.gistId;
-        cfg.lastSyncedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        saveGistConfig(cfg);
-        const idInput = document.getElementById('gistId');
-        if (idInput) idInput.value = cfg.gistId;
-        updateGistStatusText(`Synced ${cfg.lastSyncedAt}`);
-        if (!silent) showToast('Pushed to private GitHub Gist');
-      } catch (err) {
-        updateGistStatusText(err.message || 'Sync failed', true);
-        if (!silent) showToast(`Sync failed: ${err.message || 'Check token & Gist ID'}`);
-      } finally {
-        gistSyncBusy = false;
-      }
-    }
+        const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        updateFbStatus(`Synced ${t}`, 'ok');
+      }).catch(err => {
+        updateFbStatus(err && err.code === 'permission-denied' ? 'Rules blocked' : 'Offline / error', 'err');
+      });
 
-    async function pullFromGist(silent = false, onlyIfNewer = false) {
-      const cfg = loadGistConfig();
-      if (!cfg.token || !cfg.gistId) {
-        if (!silent) showToast('Enter both GitHub token and Gist ID to pull');
-        return;
-      }
-      if (gistSyncBusy) return;
-      gistSyncBusy = true;
-      if (!silent) updateGistStatusText('Pulling…');
-      try {
-        const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cfg.gistId)}`, {
-          headers: {
-            'Authorization': `token ${cfg.token}`,
-            'Accept': 'application/vnd.github+json'
-          },
-          cache: 'no-store'
-        });
-        if (!res.ok) {
-          const errMsg = res.status === 401 ? 'Invalid token' : (res.status === 404 ? 'Gist ID not found' : `Error ${res.status}`);
-          throw new Error(errMsg);
-        }
-        const data = await res.json();
-        const fileObj = (data.files && (data.files[GIST_FILENAME] || Object.values(data.files)[0])) || null;
-        if (!fileObj || !fileObj.content) throw new Error('Gist file empty');
-        const parsed = JSON.parse(fileObj.content);
-        if (!parsed || !Array.isArray(parsed.bikes) || !Array.isArray(parsed.transactions)) {
-          throw new Error('Invalid Personal Hub data');
-        }
-        const remoteTime = parsed.updatedAt ? Date.parse(parsed.updatedAt) : 0;
-        const localTime = state.updatedAt ? Date.parse(state.updatedAt) : 0;
-        if (!onlyIfNewer || remoteTime > localTime) {
-          if (!Array.isArray(parsed.fuelLogs)) parsed.fuelLogs = [];
-          state = parsed;
+      fbUnsub = ref.onSnapshot(doc => {
+        if (!doc.exists || doc.metadata.hasPendingWrites) return;
+        const remote = doc.data();
+        if (!remote || !Array.isArray(remote.bikes) || !Array.isArray(remote.transactions)) return;
+        if (remote.updatedAt && remote.updatedAt === fbLastPushedAt) return;
+        const rTime = remote.updatedAt ? Date.parse(remote.updatedAt) : 0;
+        const lTime = state.updatedAt ? Date.parse(state.updatedAt) : 0;
+        if (rTime > lTime) {
+          if (!Array.isArray(remote.fuelLogs)) remote.fuelLogs = [];
+          state = remote;
           saveState(true);
           applyTheme();
           renderAll();
-          if (!silent) showToast('Pulled latest data from GitHub Gist');
+          const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          updateFbStatus(`Synced ${t}`, 'ok');
         }
-        cfg.lastSyncedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        saveGistConfig(cfg);
-        updateGistStatusText(`Synced ${cfg.lastSyncedAt}`);
+      }, () => {});
+    }
+
+    function initFirebaseSync() {
+      if (typeof firebase === 'undefined' || !firebase.initializeApp) {
+        updateFbStatus('Unavailable offline');
+        return;
+      }
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+        fbAuth = firebase.auth();
+        fbDb = firebase.firestore();
+        fbAuth.getRedirectResult().catch(() => {});
+        fbAuth.onAuthStateChanged(user => {
+          fbUser = user || null;
+          updateFbAuthUI();
+          if (fbUser) {
+            startFbLiveSync();
+          } else if (fbUnsub) {
+            fbUnsub();
+            fbUnsub = null;
+          }
+        });
       } catch (err) {
-        updateGistStatusText(err.message || 'Pull failed', true);
-        if (!silent) showToast(`Pull failed: ${err.message || 'Check token & Gist ID'}`);
-      } finally {
-        gistSyncBusy = false;
+        updateFbStatus('Init error', 'err');
       }
     }
 
-    document.getElementById('btnGistSave').addEventListener('click', () => {
-      const cfg = loadGistConfig();
-      cfg.token = document.getElementById('gistToken').value.trim();
-      cfg.gistId = document.getElementById('gistId').value.trim();
-      cfg.autoSync = document.getElementById('gistAutoSync').checked;
-      saveGistConfig(cfg);
-      if (cfg.token) {
-        updateGistStatusText(cfg.gistId ? 'Connected' : 'Ready to push');
-        showToast('GitHub Gist sync settings saved');
-      } else {
-        updateGistStatusText('Not connected');
-        showToast('Sync disabled');
+    document.getElementById('btnFbSignIn').addEventListener('click', async () => {
+      if (!fbAuth) {
+        showToast('Google Sign-In unavailable offline');
+        return;
+      }
+      const provider = new firebase.auth.GoogleAuthProvider();
+      try {
+        await fbAuth.signInWithPopup(provider);
+        showToast('Signed in with Google');
+      } catch (err) {
+        if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
+          try {
+            await fbAuth.signInWithRedirect(provider);
+          } catch (e2) {
+            showToast(`Sign-in failed: ${(e2 && e2.message) || 'Try again in Safari'}`);
+          }
+        } else {
+          showToast(`Sign-in failed: ${(err && err.message) || 'Check Authorized Domains'}`);
+        }
       }
     });
 
-    document.getElementById('btnGistPush').addEventListener('click', () => {
-      const cfg = loadGistConfig();
-      cfg.token = document.getElementById('gistToken').value.trim();
-      cfg.gistId = document.getElementById('gistId').value.trim();
-      cfg.autoSync = document.getElementById('gistAutoSync').checked;
-      saveGistConfig(cfg);
-      pushToGist(false);
+    document.getElementById('btnFbSignOut').addEventListener('click', async () => {
+      if (!fbAuth) return;
+      if (fbUnsub) { fbUnsub(); fbUnsub = null; }
+      await fbAuth.signOut();
+      showToast('Signed out');
     });
 
-    document.getElementById('btnGistPull').addEventListener('click', () => {
-      const cfg = loadGistConfig();
-      cfg.token = document.getElementById('gistToken').value.trim();
-      cfg.gistId = document.getElementById('gistId').value.trim();
-      cfg.autoSync = document.getElementById('gistAutoSync').checked;
-      saveGistConfig(cfg);
-      pullFromGist(false, false);
+    document.getElementById('btnFbSyncNow').addEventListener('click', () => {
+      pushToFirestore(false);
     });
 
     document.getElementById('btnOpenSettings').addEventListener('click', () => {
@@ -2904,11 +2893,7 @@
       document.getElementById('setUnit').value = state.settings.unit;
       document.getElementById('setBudget').value = state.settings.monthlyBudget;
       document.getElementById('setTheme').value = state.settings.theme || 'system';
-      const cfg = loadGistConfig();
-      document.getElementById('gistToken').value = cfg.token || '';
-      document.getElementById('gistId').value = cfg.gistId || '';
-      document.getElementById('gistAutoSync').checked = cfg.autoSync !== false;
-      updateGistStatusText(cfg.token ? (cfg.lastSyncedAt ? `Synced ${cfg.lastSyncedAt}` : (cfg.gistId ? 'Connected' : 'Ready to push')) : 'Not connected');
+      updateFbAuthUI();
       openModal('modalSettings');
     });
     document.getElementById('formSettings').addEventListener('submit', e => {
