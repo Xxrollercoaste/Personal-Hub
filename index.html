@@ -18,6 +18,8 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
@@ -406,13 +408,14 @@
 
         <!-- Service History Table -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2">
+          <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
             <h4 class="text-base font-semibold text-slate-900">Service History</h4>
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2 sm:gap-3">
+              <select id="garageServiceMonthFilter" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
               <button id="btnExportService" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium transition-colors">
                 <i data-lucide="download" class="w-3.5 h-3.5"></i> Export
               </button>
-              <button id="btnLogServiceForBike" class="text-xs font-medium text-emerald-600 hover:text-emerald-700">+ Log Service</button>
+              <button id="btnLogServiceForBike" class="text-xs font-medium text-emerald-600 hover:text-emerald-700 whitespace-nowrap">+ Log Service</button>
             </div>
           </div>
           <div class="overflow-x-auto thin-scroll">
@@ -441,22 +444,18 @@
             <h4 class="text-sm font-semibold text-slate-700 uppercase tracking-wider">Fuel &amp; Economy</h4>
             <button id="btnLogFuelForBike" class="text-xs font-medium text-amber-600 hover:text-amber-700">+ Log Fuel</button>
           </div>
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div class="bg-white rounded-xl border border-slate-200 px-4 py-3">
-              <div class="text-xs text-slate-500">Avg Fuel Economy</div>
-              <div id="fuelKpiAvg" class="text-base sm:text-lg font-bold text-slate-900 tabular-nums mt-0.5">—</div>
+          <div class="grid grid-cols-3 gap-2 sm:gap-3">
+            <div class="bg-white rounded-xl border border-slate-200 px-2.5 sm:px-4 py-2.5 sm:py-3 min-w-0">
+              <div class="text-[11px] sm:text-xs text-slate-500 truncate">Avg Economy</div>
+              <div id="fuelKpiAvg" class="text-sm sm:text-lg font-bold text-slate-900 tabular-nums mt-0.5 truncate">—</div>
             </div>
-            <div class="bg-white rounded-xl border border-slate-200 px-4 py-3">
-              <div class="text-xs text-slate-500">Consumption</div>
-              <div id="fuelKpiL100" class="text-base sm:text-lg font-bold text-slate-900 tabular-nums mt-0.5">—</div>
+            <div class="bg-white rounded-xl border border-slate-200 px-2.5 sm:px-4 py-2.5 sm:py-3 min-w-0">
+              <div class="text-[11px] sm:text-xs text-slate-500 truncate">Consumption</div>
+              <div id="fuelKpiL100" class="text-sm sm:text-lg font-bold text-slate-900 tabular-nums mt-0.5 truncate">—</div>
             </div>
-            <div class="bg-white rounded-xl border border-slate-200 px-4 py-3">
-              <div class="text-xs text-slate-500">Total Fuel Spend</div>
-              <div id="fuelKpiSpend" class="text-base sm:text-lg font-bold text-amber-600 tabular-nums mt-0.5">—</div>
-            </div>
-            <div class="bg-white rounded-xl border border-slate-200 px-4 py-3">
-              <div class="text-xs text-slate-500">Last Fill-Up</div>
-              <div id="fuelKpiLast" class="text-base sm:text-lg font-bold text-slate-900 tabular-nums mt-0.5">—</div>
+            <div class="bg-white rounded-xl border border-slate-200 px-2.5 sm:px-4 py-2.5 sm:py-3 min-w-0">
+              <div class="text-[11px] sm:text-xs text-slate-500 truncate">Last Fill-Up</div>
+              <div id="fuelKpiLast" class="text-sm sm:text-lg font-bold text-slate-900 tabular-nums mt-0.5 truncate">—</div>
             </div>
           </div>
 
@@ -480,9 +479,12 @@
           </div>
 
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-              <h4 class="text-base font-semibold text-slate-900">Fuel Log</h4>
-              <span class="text-xs text-slate-500">Economy calculated between fill-ups</span>
+            <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 class="text-base font-semibold text-slate-900">Fuel Log</h4>
+                <span class="text-[11px] text-slate-500">Economy calculated between fill-ups</span>
+              </div>
+              <select id="garageFuelMonthFilter" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
             </div>
             <div class="overflow-x-auto thin-scroll">
               <table class="w-full text-left border-collapse">
@@ -1255,12 +1257,15 @@
         <button id="btnSrvExportSheets" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium transition-colors">
           <i data-lucide="sheet" class="w-4 h-4"></i> Export to Google Sheets (Copy &amp; Open)
         </button>
-        <div class="grid grid-cols-2 gap-2">
-          <button id="btnSrvExportExcel" type="button" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-medium transition-colors">
-            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i> Excel (.xlsx)
+        <div class="grid grid-cols-3 gap-2">
+          <button id="btnSrvExportPdf" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-medium transition-colors">
+            <i data-lucide="file-text" class="w-4 h-4 text-rose-600"></i> PDF
           </button>
-          <button id="btnSrvExportCsv" type="button" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-medium transition-colors">
-            <i data-lucide="download" class="w-4 h-4 text-slate-500"></i> CSV (.csv)
+          <button id="btnSrvExportExcel" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-medium transition-colors">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i> Excel
+          </button>
+          <button id="btnSrvExportCsv" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-medium transition-colors">
+            <i data-lucide="download" class="w-4 h-4 text-slate-500"></i> CSV
           </button>
         </div>
       </div>
@@ -1549,6 +1554,12 @@
     function todayISO() {
       const d = new Date();
       return d.toISOString().slice(0, 10);
+    }
+
+    function formatSGDate(isoDate) {
+      if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return isoDate || '—';
+      const [y, m, d] = isoDate.split('-');
+      return `${d}/${m}/${y}`;
     }
 
     function escapeHtml(str) {
@@ -1942,11 +1953,27 @@
 
       renderFuelSection(bike);
 
-      const logs = state.maintenanceLogs.filter(l => l.bikeId === bike.id).sort((a, b) => b.date.localeCompare(a.date));
+      const allSrvLogs = state.maintenanceLogs.filter(l => l.bikeId === bike.id).sort((a, b) => b.date.localeCompare(a.date));
+      const srvMonthSelect = document.getElementById('garageServiceMonthFilter');
+      const srvCurMonth = todayISO().slice(0, 7);
+      const srvPrevMonth = srvMonthSelect && srvMonthSelect.dataset.initialized ? srvMonthSelect.value : srvCurMonth;
+      if (srvMonthSelect) {
+        const srvMonthsSet = new Set(allSrvLogs.map(l => (l.date || '').slice(0, 7)).filter(Boolean));
+        srvMonthsSet.add(srvCurMonth);
+        const srvMonths = Array.from(srvMonthsSet).sort().reverse();
+        srvMonthSelect.innerHTML = `<option value="all">All Months</option>` + srvMonths.map(m => `<option value="${m}">${formatMonthLabel(m)}</option>`).join('');
+        srvMonthSelect.value = (srvPrevMonth === 'all' || srvMonths.includes(srvPrevMonth)) ? srvPrevMonth : srvCurMonth;
+        srvMonthSelect.dataset.initialized = '1';
+      }
+      const activeSrvMonth = srvMonthSelect ? srvMonthSelect.value : 'all';
+      const logs = activeSrvMonth === 'all' ? allSrvLogs : allSrvLogs.filter(l => (l.date || '').startsWith(activeSrvMonth));
       const srvBody = document.getElementById('garageServiceBody');
       const srvEmpty = document.getElementById('garageServiceEmpty');
       if (logs.length === 0) {
         srvBody.innerHTML = '';
+        srvEmpty.textContent = allSrvLogs.length === 0
+          ? 'No maintenance logs recorded for this bike yet.'
+          : 'No maintenance logs recorded for this month.';
         srvEmpty.classList.remove('hidden');
       } else {
         srvEmpty.classList.add('hidden');
@@ -2123,23 +2150,37 @@
         accumLiters = 0;
       }
 
-      const totalFuelSpend = logsAsc.reduce((s, f) => s + (f.cost || 0), 0);
       const avgKmL = totalLitersForEcon > 0 ? (totalDist / totalLitersForEcon) : 0;
       const lPer100 = avgKmL > 0 ? (100 / avgKmL) : 0;
       const last = logsAsc.length ? logsAsc[logsAsc.length - 1] : null;
 
       document.getElementById('fuelKpiAvg').textContent = avgKmL > 0 ? `${avgKmL.toFixed(1)} ${state.settings.unit}/L` : '—';
       document.getElementById('fuelKpiL100').textContent = lPer100 > 0 ? `${lPer100.toFixed(1)} L/100${state.settings.unit}` : '—';
-      document.getElementById('fuelKpiSpend').textContent = fmtMoney(totalFuelSpend);
-      document.getElementById('fuelKpiLast').textContent = last ? `${last.liters.toFixed(3)} L (${last.date})` : '—';
+      document.getElementById('fuelKpiLast').textContent = last ? formatSGDate(last.date) : '—';
 
       renderFuelChart(logsAsc, econMap);
 
-      const logsDesc = [...logsAsc].reverse();
+      const allLogsDesc = [...logsAsc].reverse();
+      const fuelMonthSelect = document.getElementById('garageFuelMonthFilter');
+      const fuelCurMonth = todayISO().slice(0, 7);
+      const fuelPrevMonth = fuelMonthSelect && fuelMonthSelect.dataset.initialized ? fuelMonthSelect.value : fuelCurMonth;
+      if (fuelMonthSelect) {
+        const fuelMonthsSet = new Set(allLogsDesc.map(f => (f.date || '').slice(0, 7)).filter(Boolean));
+        fuelMonthsSet.add(fuelCurMonth);
+        const fuelMonths = Array.from(fuelMonthsSet).sort().reverse();
+        fuelMonthSelect.innerHTML = `<option value="all">All Months</option>` + fuelMonths.map(m => `<option value="${m}">${formatMonthLabel(m)}</option>`).join('');
+        fuelMonthSelect.value = (fuelPrevMonth === 'all' || fuelMonths.includes(fuelPrevMonth)) ? fuelPrevMonth : fuelCurMonth;
+        fuelMonthSelect.dataset.initialized = '1';
+      }
+      const activeFuelMonth = fuelMonthSelect ? fuelMonthSelect.value : 'all';
+      const logsDesc = activeFuelMonth === 'all' ? allLogsDesc : allLogsDesc.filter(f => (f.date || '').startsWith(activeFuelMonth));
       const tbody = document.getElementById('garageFuelBody');
       const empty = document.getElementById('garageFuelEmpty');
       if (logsDesc.length === 0) {
         tbody.innerHTML = '';
+        empty.textContent = allLogsDesc.length === 0
+          ? 'No fuel fill-ups logged for this motorbike yet.'
+          : 'No fuel fill-ups logged for this month.';
         empty.classList.remove('hidden');
       } else {
         empty.classList.add('hidden');
@@ -2586,6 +2627,14 @@
         renderGarage();
         if (window.lucide) lucide.createIcons();
       });
+    });
+    document.getElementById('garageServiceMonthFilter')?.addEventListener('change', () => {
+      renderGarage();
+      if (window.lucide) lucide.createIcons();
+    });
+    document.getElementById('garageFuelMonthFilter')?.addEventListener('change', () => {
+      renderGarage();
+      if (window.lucide) lucide.createIcons();
     });
 
     purgeStoredReceipts();
@@ -4063,6 +4112,58 @@
       window.open('https://sheets.new', '_blank', 'noopener');
       closeModal('modalExportService');
       showToast('Service history copied! Paste (Cmd/Ctrl+V) into cell A1');
+    });
+
+    document.getElementById('btnSrvExportPdf').addEventListener('click', () => {
+      const scope = document.getElementById('srvExportScope').value;
+      const logs = state.maintenanceLogs
+        .filter(l => scope === 'all' || l.bikeId === state.selectedBikeId)
+        .sort((a, b) => b.date.localeCompare(a.date));
+      const bikeObj = scope === 'all' ? null : state.bikes.find(b => b.id === state.selectedBikeId);
+      const titleLabel = scope === 'all' ? 'All Motorbikes' : (bikeObj ? bikeObj.name : 'Motorbike');
+      const totalSpend = logs.reduce((s, l) => s + (Number(l.cost) || 0), 0);
+      const bodyRows = logs.map(l => {
+        const bName = state.bikes.find(b => b.id === l.bikeId)?.name || '';
+        return [formatSGDate(l.date), bName, l.title || '', fmtDist(l.odometer), l.by || '', fmtMoney(l.cost)];
+      });
+      const safeName = titleLabel.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'motorbike';
+      const filename = `service-history-${safeName}-${todayISO()}.pdf`;
+
+      if (window.jspdf && window.jspdf.jsPDF) {
+        const doc = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(16);
+        doc.text('Motorbike Service History', 40, 48);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(10);
+        doc.setTextColor(100);
+        doc.text(`Vehicle: ${titleLabel}  |  Records: ${logs.length}  |  Total Spend: ${fmtMoney(totalSpend)}`, 40, 66);
+        doc.text(`Exported: ${formatSGDate(todayISO())}`, 40, 80);
+        if (typeof doc.autoTable === 'function') {
+          doc.autoTable({
+            startY: 96,
+            head: [['Date', 'Motorbike', 'Service / Component', 'Odometer', 'Performed By', 'Cost']],
+            body: bodyRows.length ? bodyRows : [['—', '—', 'No service records found', '—', '—', '—']],
+            styles: { fontSize: 9, cellPadding: 6 },
+            headStyles: { fillColor: [5, 150, 105], textColor: 255, fontStyle: 'bold' },
+            alternateRowStyles: { fillColor: [248, 250, 252] },
+            columnStyles: { 5: { halign: 'right' } }
+          });
+        }
+        doc.save(filename);
+        closeModal('modalExportService');
+        showToast('Service history PDF downloaded');
+      } else {
+        const htmlRows = bodyRows.map(r => `<tr>${r.map(c => `<td style="border:1px solid #e2e8f0;padding:6px 8px;font-size:12px;">${escapeHtml(c)}</td>`).join('')}</tr>`).join('');
+        const w = window.open('', '_blank');
+        if (w) {
+          w.document.write(`<html><head><title>${escapeHtml(titleLabel)} Service History</title></head><body style="font-family:sans-serif;padding:24px;"><h2>Motorbike Service History</h2><p style="color:#475569;font-size:13px;">${escapeHtml(titleLabel)} &bull; ${logs.length} records &bull; Total: ${escapeHtml(fmtMoney(totalSpend))}</p><table style="width:100%;border-collapse:collapse;margin-top:12px;"><thead><tr><th style="border:1px solid #e2e8f0;padding:6px 8px;background:#059669;color:#fff;text-align:left;">Date</th><th style="border:1px solid #e2e8f0;padding:6px 8px;background:#059669;color:#fff;text-align:left;">Motorbike</th><th style="border:1px solid #e2e8f0;padding:6px 8px;background:#059669;color:#fff;text-align:left;">Service / Component</th><th style="border:1px solid #e2e8f0;padding:6px 8px;background:#059669;color:#fff;text-align:left;">Odometer</th><th style="border:1px solid #e2e8f0;padding:6px 8px;background:#059669;color:#fff;text-align:left;">By</th><th style="border:1px solid #e2e8f0;padding:6px 8px;background:#059669;color:#fff;text-align:right;">Cost</th></tr></thead><tbody>${htmlRows}</tbody></table></body></html>`);
+          w.document.close();
+          w.print();
+        }
+        closeModal('modalExportService');
+        showToast('Opened print view for PDF export');
+      }
     });
 
     document.getElementById('btnSrvExportExcel').addEventListener('click', () => {
