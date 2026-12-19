@@ -133,6 +133,37 @@
     html.dark .thin-scroll::-webkit-scrollbar-thumb {
       background: #475569;
     }
+    html.dark #garageKeyDatesCard {
+      background: linear-gradient(135deg, rgba(6, 78, 59, 0.38) 0%, rgba(15, 23, 42, 0.96) 55%, rgba(6, 78, 59, 0.22) 100%) !important;
+      border-color: rgba(16, 185, 129, 0.42) !important;
+    }
+    html.dark #btnEditKeyDates {
+      background-color: rgba(6, 78, 59, 0.45) !important;
+      border-color: rgba(16, 185, 129, 0.45) !important;
+      color: #6ee7b7 !important;
+    }
+    html.dark #btnEditKeyDates:hover {
+      background-color: rgba(6, 78, 59, 0.72) !important;
+    }
+    html.dark #garageKeyDatesGrid > div {
+      background-color: rgba(15, 23, 42, 0.88) !important;
+      border-color: rgba(51, 65, 85, 0.85) !important;
+    }
+    html.dark #garageKeyDatesGrid > div.border-rose-200 {
+      border-color: rgba(244, 63, 94, 0.55) !important;
+      background-color: rgba(136, 19, 55, 0.22) !important;
+    }
+    html.dark #garageKeyDatesGrid > div.border-amber-200 {
+      border-color: rgba(245, 158, 11, 0.55) !important;
+      background-color: rgba(120, 53, 15, 0.22) !important;
+    }
+    html.dark #hubSwitcherMenu {
+      background-color: rgba(15, 23, 42, 0.92) !important;
+      border-color: rgba(51, 65, 85, 0.85) !important;
+    }
+    html.dark .hub-switch-item:hover {
+      background-color: rgba(30, 41, 59, 0.9) !important;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased">
@@ -140,13 +171,39 @@
   <!-- Top Navigation -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><rect x="3" y="3" width="7.5" height="7.5" rx="2" fill="currentColor" fill-opacity="0.25"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" fill="currentColor" fill-opacity="0.25"/></svg>
-        </div>
-        <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight truncate">Personal Hub</h1>
-          <p class="text-[11px] text-slate-500 hidden sm:block leading-none">Finances &amp; Motorbike Maintenance</p>
+      <div class="relative flex items-center gap-2 min-w-0">
+        <button id="btnHubSwitcher" type="button" aria-label="Switch section" aria-expanded="false" class="inline-flex items-center gap-2.5 py-1 pr-2.5 rounded-xl hover:bg-slate-100/80 transition-colors min-w-0 text-left">
+          <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><rect x="3" y="3" width="7.5" height="7.5" rx="2" fill="currentColor" fill-opacity="0.25"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" fill="currentColor" fill-opacity="0.25"/></svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1">
+              <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight truncate">Personal Hub</h1>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 shrink-0"></i>
+            </div>
+            <p id="headerSubTitle" class="text-[11px] text-slate-500 hidden sm:block leading-none">Finances &amp; Motorbike Maintenance</p>
+          </div>
+        </button>
+
+        <div id="hubSwitcherMenu" class="hidden absolute left-0 top-[calc(100%+0.5rem)] w-56 rounded-2xl bg-white/90 backdrop-blur-xl border border-slate-200 shadow-xl p-1.5 z-50">
+          <button type="button" data-hub-tab="dashboard" class="hub-switch-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-sm font-medium text-slate-800 hover:bg-slate-100 transition-colors">
+            <span class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-600 flex items-center justify-center shrink-0">
+              <i data-lucide="layout-grid" class="w-4 h-4"></i>
+            </span>
+            <div class="min-w-0">
+              <div class="leading-tight font-semibold">Main Page</div>
+              <div class="text-[11px] text-slate-500">Dashboard, Finances &amp; Garage</div>
+            </div>
+          </button>
+          <button type="button" data-hub-tab="subscriptions" class="hub-switch-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-sm font-medium text-slate-800 hover:bg-slate-100 transition-colors">
+            <span class="w-8 h-8 rounded-lg bg-indigo-500/15 text-indigo-600 flex items-center justify-center shrink-0">
+              <i data-lucide="repeat" class="w-4 h-4"></i>
+            </span>
+            <div class="min-w-0">
+              <div class="leading-tight font-semibold">Subscriptions</div>
+              <div class="text-[11px] text-slate-500">Recurring bills &amp; renewals</div>
+            </div>
+          </button>
         </div>
       </div>
 
@@ -400,6 +457,23 @@
           </div>
         </div>
 
+        <!-- Key Dates (Road Tax, Insurance, COE) -->
+        <div id="garageKeyDatesCard" class="bg-gradient-to-br from-emerald-50/70 via-white to-slate-50 rounded-2xl border border-emerald-200/80 p-4 sm:p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3.5">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="calendar-clock" class="w-4 h-4"></i>
+              </span>
+              <div>
+                <h4 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">Key Dates</h4>
+                <p class="text-[11px] text-slate-500">Road tax, insurance &amp; COE expiries</p>
+              </div>
+            </div>
+            <button id="btnEditKeyDates" type="button" class="px-2.5 py-1 rounded-lg border border-emerald-200 bg-white hover:bg-emerald-50 text-xs font-semibold text-emerald-700 transition-colors">Edit Dates</button>
+          </div>
+          <div id="garageKeyDatesGrid" class="grid grid-cols-3 gap-2 sm:gap-3"></div>
+        </div>
+
         <!-- Component Wear Grid -->
         <div>
           <h4 class="text-sm font-semibold text-slate-700 uppercase tracking-wider mb-3">Component Wear &amp; Intervals</h4>
@@ -592,6 +666,58 @@
             <button data-goto="finances" class="text-xs font-medium text-emerald-600 hover:text-emerald-700">View All &rarr;</button>
           </div>
           <div id="personalRecentTxList" class="divide-y divide-slate-100"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SUBSCRIPTIONS VIEW ==================== -->
+    <section id="view-subscriptions" class="hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">Subscriptions</h2>
+          <p class="text-sm text-slate-500">Track recurring plans, renewals, and mark them paid into Finances in one tap.</p>
+        </div>
+        <button id="btnAddSubscription" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-medium transition-colors self-start sm:self-auto">
+          <i data-lucide="plus" class="w-4 h-4"></i> Add Subscription
+        </button>
+      </div>
+
+      <!-- Summary KPIs -->
+      <div class="grid grid-cols-3 gap-2 sm:gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 shadow-sm min-w-0">
+          <div class="text-[11px] sm:text-xs font-medium text-slate-500 truncate">Monthly Est.</div>
+          <div id="subKpiMonthly" class="text-base sm:text-2xl font-bold text-slate-900 tabular-nums mt-0.5 truncate">S$0.00</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 shadow-sm min-w-0">
+          <div class="text-[11px] sm:text-xs font-medium text-slate-500 truncate">Yearly Est.</div>
+          <div id="subKpiYearly" class="text-base sm:text-2xl font-bold text-slate-900 tabular-nums mt-0.5 truncate">S$0.00</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 shadow-sm min-w-0">
+          <div class="text-[11px] sm:text-xs font-medium text-slate-500 truncate">Active Plans</div>
+          <div id="subKpiCount" class="text-base sm:text-2xl font-bold text-indigo-600 tabular-nums mt-0.5 truncate">0</div>
+        </div>
+      </div>
+
+      <!-- Subscriptions List -->
+      <div id="subscriptionsList" class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4"></div>
+      <div id="subscriptionsEmpty" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-slate-500 text-sm">
+        No subscriptions added yet. Tap &ldquo;+ Add Subscription&rdquo; to track your recurring bills and renewals.
+      </div>
+
+      <!-- Bike Loan Section -->
+      <div class="pt-4 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Bike Loan</h3>
+            <p class="text-xs text-slate-500">Manually tap Mark Paid each month to record an installment in Finances.</p>
+          </div>
+          <button id="btnAddBikeLoan" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium transition-colors self-start sm:self-auto">
+            <i data-lucide="plus" class="w-4 h-4 text-amber-600"></i> Add Loan
+          </button>
+        </div>
+        <div id="bikeLoansList" class="grid grid-cols-1 gap-3 sm:gap-4"></div>
+        <div id="bikeLoansEmpty" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center text-slate-500 text-sm">
+          No bike loan added yet. Tap &ldquo;+ Add Loan&rdquo; to track remaining months and total paid since the start.
         </div>
       </div>
     </section>
@@ -878,6 +1004,23 @@
         <div>
           <label class="block text-xs font-medium text-slate-600 mb-1">Purchase Price (Optional)</label>
           <input id="bikePrice" type="number" min="0" step="1" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="pt-1 border-t border-slate-100">
+          <div class="text-xs font-semibold text-slate-700 mb-2">Key Expiry Dates (Optional)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-medium text-slate-500 mb-1">Road Tax</label>
+              <input id="bikeRoadTaxExpiry" type="date" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-500 mb-1">Insurance</label>
+              <input id="bikeInsuranceExpiry" type="date" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-500 mb-1">COE</label>
+              <input id="bikeCoeExpiry" type="date" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
         </div>
         <div class="flex items-center justify-between pt-2">
           <button type="button" id="btnDeleteBike" class="hidden px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 text-sm font-medium">Delete Motorbike</button>
@@ -1272,6 +1415,122 @@
     </div>
   </div>
 
+  <!-- Add / Edit Bike Loan Modal -->
+  <div id="modalBikeLoan" class="fixed inset-0 z-40 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="modalLoanTitle" class="text-lg font-bold text-slate-900">Add Bike Loan</h3>
+        <button data-close="modalBikeLoan" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="formBikeLoan" class="space-y-3.5">
+        <input type="hidden" id="loanEditId" />
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Loan Name / Lender</label>
+          <input id="loanName" type="text" required placeholder="e.g. Yamaha MT-07 Loan" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Motorbike (Optional)</label>
+            <select id="loanBikeId" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Payment Method</label>
+            <select id="loanPaymentMethod" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Monthly Installment</label>
+            <input id="loanMonthlyAmount" type="number" inputmode="decimal" min="0" step="0.01" required placeholder="350.00" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Total Loan Tenure (Months)</label>
+            <input id="loanTotalMonths" type="number" inputmode="numeric" min="1" step="1" required placeholder="36" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Months Paid So Far</label>
+            <input id="loanPaidMonths" type="number" inputmode="numeric" min="0" step="1" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Amount Paid Since Start</label>
+            <input id="loanAmountPaid" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Auto from months" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Next Due Date</label>
+          <input id="loanNextDate" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close="modalBikeLoan" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-medium">Save Loan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Subscription Modal -->
+  <div id="modalSubscription" class="fixed inset-0 z-40 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="modalSubTitle" class="text-lg font-bold text-slate-900">Add Subscription</h3>
+        <button data-close="modalSubscription" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="formSubscription" class="space-y-3.5">
+        <input type="hidden" id="subEditId" />
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Subscription Name</label>
+          <input id="subName" type="text" required placeholder="e.g. Spotify, iCloud+, Singtel SIM-Only" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Amount</label>
+            <input id="subAmount" type="number" inputmode="decimal" min="0" step="0.01" required placeholder="10.98" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Billing Cycle</label>
+            <select id="subCycle" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="monthly">Monthly</option>
+              <option value="quarterly">Quarterly</option>
+              <option value="yearly">Yearly</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Next Due Date</label>
+            <input id="subNextDate" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Category</label>
+            <select id="subCategory" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="Entertainment">Entertainment</option>
+              <option value="Bills">Bills</option>
+              <option value="Cloud / Apps">Cloud / Apps</option>
+              <option value="Telco">Telco</option>
+              <option value="Health / Gym">Health / Gym</option>
+              <option value="Insurance">Insurance</option>
+              <option value="Others">Others</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Payment Method</label>
+          <select id="subPaymentMethod" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close="modalSubscription" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium">Save Subscription</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Receipt Viewer Modal -->
   <div id="modalReceiptView" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
     <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl border border-slate-200 space-y-4">
@@ -1616,8 +1875,21 @@
       if (tab !== 'personal') {
         personalUnlocked = false;
       }
-      ['dashboard', 'finances', 'garage', 'personal'].forEach(t => {
-        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+      ['dashboard', 'finances', 'garage', 'personal', 'subscriptions'].forEach(t => {
+        const el = document.getElementById(`view-${t}`);
+        if (el) el.classList.toggle('hidden', t !== tab);
+      });
+      const bottomNavEl = document.getElementById('bottomNav');
+      if (bottomNavEl) bottomNavEl.classList.toggle('hidden', tab === 'subscriptions');
+      const subTitle = document.getElementById('headerSubTitle');
+      if (subTitle) {
+        subTitle.textContent = tab === 'subscriptions' ? 'Recurring Bills & Renewals' : 'Finances & Motorbike Maintenance';
+      }
+      document.querySelectorAll('.hub-switch-item').forEach(btn => {
+        const isMain = btn.dataset.hubTab === 'dashboard' && tab !== 'subscriptions';
+        const isSub = btn.dataset.hubTab === 'subscriptions' && tab === 'subscriptions';
+        btn.classList.toggle('bg-emerald-500/10', isMain);
+        btn.classList.toggle('bg-indigo-500/10', isSub);
       });
       document.querySelectorAll('.nav-tab').forEach(btn => {
         const active = btn.dataset.tab === tab;
@@ -1636,6 +1908,7 @@
       renderFinances();
       renderGarage();
       renderPersonal();
+      renderSubscriptions();
       if (window.lucide) lucide.createIcons();
     }
 
@@ -1910,6 +2183,8 @@
       document.getElementById('selectedBikeStats').textContent =
         `Odometer: ${fmtDist(bike.odometer)} • Logged Spend: ${fmtMoney(totalBikeCost)} (${state.settings.currency}${costPerDist.toFixed(2)}/${state.settings.unit})`;
 
+      renderKeyDates(bike);
+
       const taskGrid = document.getElementById('garageTaskGrid');
       const bikeTasks = state.tasks.filter(t => t.bikeId === bike.id);
       if (bikeTasks.length === 0) {
@@ -2109,6 +2384,105 @@
       });
     }
 
+    function renderKeyDates(bike) {
+      const grid = document.getElementById('garageKeyDatesGrid');
+      if (!grid || !bike) return;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const items = [
+        { label: 'Road Tax', value: bike.roadTaxExpiry || '' },
+        { label: 'Insurance', value: bike.insuranceExpiry || '' },
+        { label: 'COE', value: bike.coeExpiry || '' }
+      ];
+      grid.innerHTML = items.map(item => {
+        if (!item.value) {
+          return `
+            <div onclick="document.getElementById('btnEditKeyDates').click()" class="cursor-pointer bg-white/80 rounded-xl border border-dashed border-emerald-200 hover:border-emerald-400 px-2.5 sm:px-4 py-3 sm:py-4 min-w-0 transition-all">
+              <div class="text-[11px] sm:text-xs text-slate-500 truncate">${item.label}</div>
+              <div class="text-xs sm:text-base font-semibold text-slate-400 mt-0.5 truncate">Not set</div>
+              <div class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 truncate">Tap to set</div>
+            </div>
+          `;
+        }
+        const target = new Date(item.value + 'T00:00:00');
+        const diffDays = Math.round((target - today) / 86400000);
+        let statusText = '';
+        let statusCls = 'text-emerald-600';
+        let borderCls = 'border-slate-200';
+        if (diffDays < 0) {
+          statusText = `Expired ${Math.abs(diffDays)}d ago`;
+          statusCls = 'text-rose-600 font-semibold';
+          borderCls = 'border-rose-200';
+        } else if (diffDays === 0) {
+          statusText = 'Expires today';
+          statusCls = 'text-rose-600 font-semibold';
+          borderCls = 'border-rose-200';
+        } else if (diffDays <= 30) {
+          statusText = `In ${diffDays}d`;
+          statusCls = 'text-amber-600 font-semibold';
+          borderCls = 'border-amber-200';
+        } else if (diffDays >= 365) {
+          const yrs = Math.floor(diffDays / 365);
+          const mos = Math.floor((diffDays % 365) / 30);
+          statusText = mos > 0 ? `In ${yrs}y ${mos}m` : `In ${yrs}y`;
+        } else if (diffDays >= 60) {
+          statusText = `In ${Math.floor(diffDays / 30)}m`;
+        } else {
+          statusText = `In ${diffDays}d`;
+        }
+        return `
+          <div onclick="document.getElementById('btnEditKeyDates').click()" class="cursor-pointer bg-white rounded-xl border ${borderCls} shadow-sm hover:border-emerald-400 px-2.5 sm:px-4 py-3 sm:py-4 min-w-0 transition-all">
+            <div class="text-[11px] sm:text-xs text-slate-500 truncate">${item.label}</div>
+            <div class="text-xs sm:text-base font-bold text-slate-900 tabular-nums mt-0.5 truncate">${formatSGDate(item.value)}</div>
+            <div class="text-[10px] sm:text-[11px] ${statusCls} mt-0.5 truncate">${statusText}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addMonthsToISO(isoDate, months) {
+      const base = (isoDate && /^\d{4}-\d{2}-\d{2}$/.test(isoDate)) ? new Date(isoDate + 'T00:00:00') : new Date();
+      const target = new Date(base);
+      target.setMonth(target.getMonth() + months);
+      const y = target.getFullYear();
+      const m = String(target.getMonth() + 1).padStart(2, '0');
+      const d = String(target.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function maybeAutoUpdateBikeKeyDates(bikeId, text, txDate) {
+      if (!bikeId || !text) return '';
+      const bike = state.bikes.find(b => b.id === bikeId);
+      if (!bike) return '';
+      const isRoadTax = /\broad\s*tax\b/i.test(text);
+      const isInsurance = /\b(?:insurance|motor\s*ins)\b/i.test(text);
+      if (!isRoadTax && !isInsurance) return '';
+
+      const months = /\b(?:6\s*m(?:o|onth)?s?|half[\s-]*year)\b/i.test(text) ? 6 : 12;
+      const refDate = txDate || todayISO();
+      const updates = [];
+
+      const pickBase = (currentExpiry) => {
+        if (currentExpiry && /^\d{4}-\d{2}-\d{2}$/.test(currentExpiry)) {
+          const curMs = Date.parse(currentExpiry + 'T00:00:00');
+          const refMs = Date.parse(refDate + 'T00:00:00');
+          // Renew from existing expiry if it's in the future or expired within 60 days
+          if (curMs >= refMs - 60 * 86400000) return currentExpiry;
+        }
+        return refDate;
+      };
+
+      if (isRoadTax) {
+        bike.roadTaxExpiry = addMonthsToISO(pickBase(bike.roadTaxExpiry), months);
+        updates.push(`Road tax → ${formatSGDate(bike.roadTaxExpiry)}`);
+      }
+      if (isInsurance) {
+        bike.insuranceExpiry = addMonthsToISO(pickBase(bike.insuranceExpiry), months);
+        updates.push(`Insurance → ${formatSGDate(bike.insuranceExpiry)}`);
+      }
+      return updates.join(' • ');
+    }
+
     function openBikeModal(editBike = null) {
       document.getElementById('modalBikeTitle').textContent = editBike ? 'Edit Motorbike' : 'Add Motorbike';
       document.getElementById('bikeEditId').value = editBike ? editBike.id : '';
@@ -2116,6 +2490,9 @@
       document.getElementById('bikeType').value = editBike ? editBike.type : 'Road';
       document.getElementById('bikeOdo').value = editBike ? editBike.odometer : 0;
       document.getElementById('bikePrice').value = editBike ? (editBike.purchasePrice || 0) : 0;
+      document.getElementById('bikeRoadTaxExpiry').value = editBike ? (editBike.roadTaxExpiry || '') : '';
+      document.getElementById('bikeInsuranceExpiry').value = editBike ? (editBike.insuranceExpiry || '') : '';
+      document.getElementById('bikeCoeExpiry').value = editBike ? (editBike.coeExpiry || '') : '';
       document.getElementById('btnDeleteBike').classList.toggle('hidden', !editBike);
       openModal('modalBike');
     }
@@ -2510,7 +2887,388 @@
       openModal('modalTask');
     }
 
+    // ==================== SUBSCRIPTIONS ====================
+    function ensureSubscriptionsState() {
+      if (!Array.isArray(state.subscriptions)) {
+        state.subscriptions = [];
+      }
+    }
+
+    function openSubscriptionModal(editSub = null) {
+      document.getElementById('modalSubTitle').textContent = editSub ? 'Edit Subscription' : 'Add Subscription';
+      document.getElementById('subEditId').value = editSub ? editSub.id : '';
+      document.getElementById('subName').value = editSub ? editSub.name : '';
+      document.getElementById('subAmount').value = editSub ? editSub.amount : '';
+      document.getElementById('subCycle').value = editSub ? (editSub.cycle || 'monthly') : 'monthly';
+      document.getElementById('subNextDate').value = editSub ? (editSub.nextDueDate || todayISO()) : todayISO();
+      document.getElementById('subCategory').value = editSub ? (editSub.category || 'Entertainment') : 'Entertainment';
+      const paySel = document.getElementById('subPaymentMethod');
+      paySel.innerHTML = PAYMENT_METHODS.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+      paySel.value = editSub && PAYMENT_METHODS.includes(editSub.paymentMethod) ? editSub.paymentMethod : 'DBS';
+      openModal('modalSubscription');
+    }
+
+    function editSubscription(id) {
+      ensureSubscriptionsState();
+      const s = state.subscriptions.find(x => x.id === id);
+      if (s) openSubscriptionModal(s);
+    }
+
+    function deleteSubscription(id) {
+      ensureSubscriptionsState();
+      const s = state.subscriptions.find(x => x.id === id);
+      if (!s) return;
+      askConfirm('Delete Subscription', `Remove "${s.name}" from your subscriptions list?`, () => {
+        state.subscriptions = state.subscriptions.filter(x => x.id !== id);
+        saveState();
+        renderAll();
+        showToast('Subscription deleted');
+      });
+    }
+
+    function markSubscriptionPaid(id) {
+      ensureSubscriptionsState();
+      const s = state.subscriptions.find(x => x.id === id);
+      if (!s) return;
+      const finCategory = EXPENSE_CATEGORIES.includes(s.category) ? s.category : (s.category === 'Entertainment' ? 'Entertainment' : 'Bills');
+      state.transactions.push({
+        id: uid('tx'),
+        type: 'expense',
+        category: finCategory,
+        paymentMethod: s.paymentMethod || 'DBS',
+        amount: Number(s.amount) || 0,
+        date: todayISO(),
+        description: `Subscription: ${s.name}`,
+        bikeId: '',
+        receiptId: '',
+        createdAt: new Date().toISOString()
+      });
+      const stepMonths = s.cycle === 'yearly' ? 12 : (s.cycle === 'quarterly' ? 3 : 1);
+      s.nextDueDate = addMonthsToISO(s.nextDueDate || todayISO(), stepMonths);
+      saveState();
+      renderAll();
+      showToast(`${s.name} marked paid • Next due ${formatSGDate(s.nextDueDate)}`);
+    }
+
+    function ensureBikeLoansState() {
+      if (!Array.isArray(state.bikeLoans)) {
+        state.bikeLoans = [];
+      }
+    }
+
+    function openBikeLoanModal(editLoan = null) {
+      document.getElementById('modalLoanTitle').textContent = editLoan ? 'Edit Bike Loan' : 'Add Bike Loan';
+      document.getElementById('loanEditId').value = editLoan ? editLoan.id : '';
+      document.getElementById('loanName').value = editLoan ? editLoan.name : '';
+      const bikeSel = document.getElementById('loanBikeId');
+      bikeSel.innerHTML = `<option value="">None / General</option>` + state.bikes.map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('');
+      bikeSel.value = editLoan && editLoan.bikeId ? editLoan.bikeId : (state.selectedBikeId || '');
+      const paySel = document.getElementById('loanPaymentMethod');
+      paySel.innerHTML = PAYMENT_METHODS.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+      paySel.value = editLoan && PAYMENT_METHODS.includes(editLoan.paymentMethod) ? editLoan.paymentMethod : 'DBS';
+      document.getElementById('loanMonthlyAmount').value = editLoan ? editLoan.monthlyAmount : '';
+      document.getElementById('loanTotalMonths').value = editLoan ? editLoan.totalMonths : '';
+      document.getElementById('loanPaidMonths').value = editLoan ? (editLoan.paidMonths || 0) : 0;
+      document.getElementById('loanAmountPaid').value = editLoan ? (editLoan.amountPaid || 0) : '';
+      document.getElementById('loanNextDate').value = editLoan ? (editLoan.nextDueDate || todayISO()) : todayISO();
+      openModal('modalBikeLoan');
+    }
+
+    function editBikeLoan(id) {
+      ensureBikeLoansState();
+      const loan = state.bikeLoans.find(x => x.id === id);
+      if (loan) openBikeLoanModal(loan);
+    }
+
+    function deleteBikeLoan(id) {
+      ensureBikeLoansState();
+      const loan = state.bikeLoans.find(x => x.id === id);
+      if (!loan) return;
+      askConfirm('Delete Bike Loan', `Remove "${loan.name}" from your loans list?`, () => {
+        state.bikeLoans = state.bikeLoans.filter(x => x.id !== id);
+        saveState();
+        renderAll();
+        showToast('Bike loan deleted');
+      });
+    }
+
+    function markBikeLoanPaid(id) {
+      ensureBikeLoansState();
+      const loan = state.bikeLoans.find(x => x.id === id);
+      if (!loan) return;
+      const totalM = Math.max(1, parseInt(loan.totalMonths, 10) || 1);
+      const curPaidM = parseInt(loan.paidMonths, 10) || 0;
+      if (curPaidM >= totalM) {
+        showToast('This loan is already fully paid');
+        return;
+      }
+      const nextPaidM = curPaidM + 1;
+      const installment = Number(loan.monthlyAmount) || 0;
+      loan.paidMonths = nextPaidM;
+      loan.amountPaid = Math.round(((Number(loan.amountPaid) || 0) + installment) * 100) / 100;
+      loan.lastPaidDate = todayISO();
+      loan.nextDueDate = addMonthsToISO(loan.nextDueDate || todayISO(), 1);
+
+      state.transactions.push({
+        id: uid('tx'),
+        type: 'expense',
+        category: 'Bike',
+        paymentMethod: loan.paymentMethod || 'DBS',
+        amount: installment,
+        date: todayISO(),
+        description: `Bike Loan: ${loan.name} (${nextPaidM}/${totalM})`,
+        bikeId: loan.bikeId || '',
+        receiptId: '',
+        createdAt: new Date().toISOString()
+      });
+
+      saveState();
+      renderAll();
+      const rem = Math.max(0, totalM - nextPaidM);
+      showToast(rem === 0 ? `${loan.name} fully paid off!` : `Installment ${nextPaidM}/${totalM} recorded • ${rem} mo left`);
+    }
+
+    function renderBikeLoans() {
+      const listEl = document.getElementById('bikeLoansList');
+      const emptyEl = document.getElementById('bikeLoansEmpty');
+      if (!listEl || !emptyEl) return;
+      ensureBikeLoansState();
+
+      if (state.bikeLoans.length === 0) {
+        listEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      listEl.innerHTML = state.bikeLoans.map(loan => {
+        const totalM = Math.max(1, parseInt(loan.totalMonths, 10) || 1);
+        const paidM = Math.min(totalM, Math.max(0, parseInt(loan.paidMonths, 10) || 0));
+        const remM = Math.max(0, totalM - paidM);
+        const pct = Math.min(100, Math.round((paidM / totalM) * 100));
+        const paidAmt = Number(loan.amountPaid) || 0;
+        const bikeName = loan.bikeId ? (state.bikes.find(b => b.id === loan.bikeId)?.name || '') : '';
+        const isDone = remM === 0;
+
+        let dueBadge = 'Fully Paid';
+        let dueCls = 'bg-emerald-100 text-emerald-700';
+        if (!isDone && loan.nextDueDate) {
+          const d = new Date(loan.nextDueDate + 'T00:00:00');
+          const diffDays = Math.round((d - today) / 86400000);
+          if (diffDays < 0) { dueBadge = `Overdue ${Math.abs(diffDays)}d`; dueCls = 'bg-rose-100 text-rose-700'; }
+          else if (diffDays === 0) { dueBadge = 'Due today'; dueCls = 'bg-rose-100 text-rose-700'; }
+          else if (diffDays <= 7) { dueBadge = `In ${diffDays}d`; dueCls = 'bg-amber-100 text-amber-800'; }
+          else { dueBadge = `In ${diffDays}d`; dueCls = 'bg-emerald-100 text-emerald-700'; }
+        }
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-sm sm:text-base font-bold text-slate-900 truncate">${escapeHtml(loan.name)}</span>
+                  ${bikeName ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-100 text-amber-800">${escapeHtml(bikeName)}</span>` : ''}
+                </div>
+                <div class="text-xs text-slate-500 mt-0.5 tabular-nums">${fmtMoney(loan.monthlyAmount)}/mo &bull; ${escapeHtml(loan.paymentMethod || 'DBS')}</div>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ${dueCls}">${dueBadge}</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 sm:gap-3">
+              <div class="rounded-xl bg-slate-50 border border-slate-200/80 px-2.5 sm:px-3 py-2 min-w-0">
+                <div class="text-[10px] sm:text-[11px] text-slate-500 truncate">Months Left</div>
+                <div class="text-sm sm:text-lg font-bold ${isDone ? 'text-emerald-600' : 'text-slate-900'} tabular-nums mt-0.5">${remM} <span class="text-[11px] font-normal text-slate-500">/ ${totalM}</span></div>
+              </div>
+              <div class="rounded-xl bg-slate-50 border border-slate-200/80 px-2.5 sm:px-3 py-2 min-w-0">
+                <div class="text-[10px] sm:text-[11px] text-slate-500 truncate">Paid Since Start</div>
+                <div class="text-sm sm:text-lg font-bold text-emerald-600 tabular-nums mt-0.5 truncate">${fmtMoney(paidAmt)}</div>
+              </div>
+              <div class="rounded-xl bg-slate-50 border border-slate-200/80 px-2.5 sm:px-3 py-2 min-w-0">
+                <div class="text-[10px] sm:text-[11px] text-slate-500 truncate">Next Due</div>
+                <div class="text-xs sm:text-base font-bold text-slate-900 tabular-nums mt-1 truncate">${isDone ? '—' : formatSGDate(loan.nextDueDate)}</div>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-[11px] text-slate-500 tabular-nums">
+                <span>${paidM} of ${totalM} installments paid</span>
+                <span class="font-semibold text-slate-700">${pct}%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-2 rounded-full bg-amber-500 transition-all" style="width: ${pct}%"></div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100 gap-2">
+              <span class="text-xs text-slate-500">${loan.lastPaidDate ? `Last paid: ${formatSGDate(loan.lastPaidDate)}` : 'Manual mark-paid only'}</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" ${isDone ? 'disabled' : ''} onclick="markBikeLoanPaid('${loan.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${isDone ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-emerald-600 hover:bg-emerald-700 text-white'}">
+                  ${isDone ? 'Paid Off' : 'Mark Paid'}
+                </button>
+                <button type="button" onclick="editBikeLoan('${loan.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100" title="Edit"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                <button type="button" onclick="deleteBikeLoan('${loan.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSubscriptions() {
+      const listEl = document.getElementById('subscriptionsList');
+      const emptyEl = document.getElementById('subscriptionsEmpty');
+      if (!listEl || !emptyEl) return;
+      ensureSubscriptionsState();
+      renderBikeLoans();
+
+      const subs = [...state.subscriptions].sort((a, b) => (a.nextDueDate || '').localeCompare(b.nextDueDate || ''));
+      const monthlyTotal = subs.reduce((sum, s) => {
+        const amt = Number(s.amount) || 0;
+        if (s.cycle === 'yearly') return sum + amt / 12;
+        if (s.cycle === 'quarterly') return sum + amt / 3;
+        return sum + amt;
+      }, 0);
+
+      const kpiM = document.getElementById('subKpiMonthly');
+      const kpiY = document.getElementById('subKpiYearly');
+      const kpiC = document.getElementById('subKpiCount');
+      if (kpiM) kpiM.textContent = fmtMoney(monthlyTotal);
+      if (kpiY) kpiY.textContent = fmtMoney(monthlyTotal * 12);
+      if (kpiC) kpiC.textContent = String(subs.length);
+
+      if (subs.length === 0) {
+        listEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      listEl.innerHTML = subs.map(s => {
+        const dueDate = s.nextDueDate ? new Date(s.nextDueDate + 'T00:00:00') : null;
+        const diffDays = dueDate ? Math.round((dueDate - today) / 86400000) : null;
+        let badgeText = '—';
+        let badgeCls = 'bg-slate-100 text-slate-600';
+        if (diffDays !== null) {
+          if (diffDays < 0) { badgeText = `Overdue ${Math.abs(diffDays)}d`; badgeCls = 'bg-rose-100 text-rose-700'; }
+          else if (diffDays === 0) { badgeText = 'Due today'; badgeCls = 'bg-rose-100 text-rose-700'; }
+          else if (diffDays <= 7) { badgeText = `In ${diffDays}d`; badgeCls = 'bg-amber-100 text-amber-800'; }
+          else { badgeText = `In ${diffDays}d`; badgeCls = 'bg-emerald-100 text-emerald-700'; }
+        }
+        const cycleLabel = s.cycle === 'yearly' ? '/yr' : (s.cycle === 'quarterly' ? '/qtr' : '/mo');
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-slate-900 truncate">${escapeHtml(s.name)}</div>
+                <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(s.category || 'Others')} &bull; ${escapeHtml(s.paymentMethod || 'DBS')}</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-base font-bold text-slate-900 tabular-nums">${fmtMoney(s.amount)}<span class="text-xs font-normal text-slate-500">${cycleLabel}</span></div>
+                <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${badgeCls}">${badgeText}</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-2.5 border-t border-slate-100 gap-2">
+              <span class="text-xs text-slate-500 tabular-nums">Next: ${formatSGDate(s.nextDueDate)}</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="markSubscriptionPaid('${s.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition-colors">Mark Paid</button>
+                <button type="button" onclick="editSubscription('${s.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100" title="Edit"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                <button type="button" onclick="deleteSubscription('${s.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     // ==================== EVENT LISTENERS ====================
+    const btnHubSwitcher = document.getElementById('btnHubSwitcher');
+    const hubSwitcherMenu = document.getElementById('hubSwitcherMenu');
+    function closeHubSwitcherMenu() {
+      if (hubSwitcherMenu) hubSwitcherMenu.classList.add('hidden');
+      if (btnHubSwitcher) btnHubSwitcher.setAttribute('aria-expanded', 'false');
+    }
+    btnHubSwitcher?.addEventListener('click', e => {
+      e.stopPropagation();
+      const willOpen = hubSwitcherMenu.classList.contains('hidden');
+      hubSwitcherMenu.classList.toggle('hidden', !willOpen);
+      btnHubSwitcher.setAttribute('aria-expanded', String(willOpen));
+    });
+    document.querySelectorAll('.hub-switch-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.hubTab;
+        closeHubSwitcherMenu();
+        switchTab(target);
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      });
+    });
+    document.addEventListener('click', e => {
+      if (hubSwitcherMenu && !hubSwitcherMenu.classList.contains('hidden') && !hubSwitcherMenu.contains(e.target) && !btnHubSwitcher.contains(e.target)) {
+        closeHubSwitcherMenu();
+      }
+    });
+    document.getElementById('btnAddBikeLoan')?.addEventListener('click', () => openBikeLoanModal(null));
+    document.getElementById('formBikeLoan')?.addEventListener('submit', e => {
+      e.preventDefault();
+      ensureBikeLoansState();
+      const editId = document.getElementById('loanEditId').value;
+      const monthlyAmount = parseFloat(document.getElementById('loanMonthlyAmount').value) || 0;
+      const totalMonths = Math.max(1, parseInt(document.getElementById('loanTotalMonths').value, 10) || 1);
+      const paidMonths = Math.min(totalMonths, Math.max(0, parseInt(document.getElementById('loanPaidMonths').value, 10) || 0));
+      const rawAmtPaid = document.getElementById('loanAmountPaid').value.trim();
+      const amountPaid = rawAmtPaid !== '' ? (parseFloat(rawAmtPaid) || 0) : Math.round(paidMonths * monthlyAmount * 100) / 100;
+      const existing = editId ? state.bikeLoans.find(x => x.id === editId) : null;
+      const entry = {
+        id: editId || uid('loan'),
+        name: document.getElementById('loanName').value.trim(),
+        bikeId: document.getElementById('loanBikeId').value,
+        paymentMethod: document.getElementById('loanPaymentMethod').value,
+        monthlyAmount,
+        totalMonths,
+        paidMonths,
+        amountPaid,
+        nextDueDate: document.getElementById('loanNextDate').value,
+        lastPaidDate: existing ? (existing.lastPaidDate || '') : ''
+      };
+      if (editId) {
+        const idx = state.bikeLoans.findIndex(x => x.id === editId);
+        if (idx >= 0) state.bikeLoans[idx] = entry;
+      } else {
+        state.bikeLoans.push(entry);
+      }
+      saveState();
+      closeModal('modalBikeLoan');
+      renderAll();
+      showToast(editId ? 'Bike loan updated' : 'Bike loan added');
+    });
+    document.getElementById('btnAddSubscription')?.addEventListener('click', () => openSubscriptionModal(null));
+    document.getElementById('formSubscription')?.addEventListener('submit', e => {
+      e.preventDefault();
+      ensureSubscriptionsState();
+      const editId = document.getElementById('subEditId').value;
+      const entry = {
+        id: editId || uid('sub'),
+        name: document.getElementById('subName').value.trim(),
+        amount: parseFloat(document.getElementById('subAmount').value) || 0,
+        cycle: document.getElementById('subCycle').value,
+        nextDueDate: document.getElementById('subNextDate').value,
+        category: document.getElementById('subCategory').value,
+        paymentMethod: document.getElementById('subPaymentMethod').value
+      };
+      if (editId) {
+        const idx = state.subscriptions.findIndex(x => x.id === editId);
+        if (idx >= 0) state.subscriptions[idx] = entry;
+      } else {
+        state.subscriptions.push(entry);
+      }
+      saveState();
+      closeModal('modalSubscription');
+      renderAll();
+      showToast(editId ? 'Subscription updated' : 'Subscription added');
+    });
     document.querySelectorAll('.nav-tab').forEach(btn => {
       btn.addEventListener('click', () => {
         const targetTab = btn.dataset.tab;
@@ -2610,6 +3368,10 @@
     document.getElementById('btnLogServiceForBike').addEventListener('click', () => openServiceModal(state.selectedBikeId));
     document.getElementById('btnAddBike').addEventListener('click', () => openBikeModal(null));
     document.getElementById('btnEditBike').addEventListener('click', () => {
+      const bike = state.bikes.find(b => b.id === state.selectedBikeId);
+      if (bike) openBikeModal(bike);
+    });
+    document.getElementById('btnEditKeyDates')?.addEventListener('click', () => {
       const bike = state.bikes.find(b => b.id === state.selectedBikeId);
       if (bike) openBikeModal(bike);
     });
@@ -3706,10 +4468,14 @@
       } else {
         state.transactions.push(item);
       }
+      let keyDateNote = '';
+      if (!id && item.type === 'expense' && item.bikeId) {
+        keyDateNote = maybeAutoUpdateBikeKeyDates(item.bikeId, item.description, item.date);
+      }
       saveState();
       closeModal('modalTx');
       renderAll();
-      showToast(id ? 'Transaction updated' : 'Transaction added');
+      showToast(keyDateNote ? `Added • ${keyDateNote}` : (id ? 'Transaction updated' : 'Transaction added'));
     });
 
     document.getElementById('srvBikeId').addEventListener('change', e => {
@@ -3783,7 +4549,10 @@
         name: document.getElementById('bikeName').value.trim(),
         type: document.getElementById('bikeType').value,
         odometer: parseFloat(document.getElementById('bikeOdo').value) || 0,
-        purchasePrice: parseFloat(document.getElementById('bikePrice').value) || 0
+        purchasePrice: parseFloat(document.getElementById('bikePrice').value) || 0,
+        roadTaxExpiry: document.getElementById('bikeRoadTaxExpiry').value || '',
+        insuranceExpiry: document.getElementById('bikeInsuranceExpiry').value || '',
+        coeExpiry: document.getElementById('bikeCoeExpiry').value || ''
       };
       if (id) {
         const idx = state.bikes.findIndex(b => b.id === id);
