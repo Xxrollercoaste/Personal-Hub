@@ -1312,6 +1312,8 @@
 
     function getDefaultState() {
       return {
+        isDefaultSample: true,
+        updatedAt: '',
         settings: {
           currency: 'S$',
           unit: 'km',
@@ -1508,7 +1510,7 @@
     }
 
     function scheduleFbPush() {
-      if (!fbUser || !fbDb) return;
+      if (!fbUser || !fbDb || state.isDefaultSample) return;
       if (fbPushTimer) clearTimeout(fbPushTimer);
       fbPushTimer = setTimeout(() => {
         fbPushTimer = null;
@@ -1517,7 +1519,10 @@
     }
 
     function saveState(skipCloudPush = false) {
-      if (!skipCloudPush) state.updatedAt = new Date().toISOString();
+      if (!skipCloudPush) {
+        delete state.isDefaultSample;
+        state.updatedAt = new Date().toISOString();
+      }
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
@@ -1597,7 +1602,6 @@
     // ==================== NAVIGATION ====================
     function switchTab(tab) {
       state.activeTab = tab;
-      saveState();
       if (tab !== 'personal') {
         personalUnlocked = false;
       }
@@ -3805,13 +3809,15 @@
           if (remote && Array.isArray(remote.bikes) && Array.isArray(remote.transactions)) {
             const rTime = remote.updatedAt ? Date.parse(remote.updatedAt) : 0;
             const lTime = state.updatedAt ? Date.parse(state.updatedAt) : 0;
-            if (rTime > lTime || !lTime) {
+            if (state.isDefaultSample || !lTime || rTime > lTime) {
               if (!Array.isArray(remote.fuelLogs)) remote.fuelLogs = [];
+              delete remote.isDefaultSample;
               state = remote;
               saveState(true);
               applyTheme();
               renderAll();
-            } else if (lTime > rTime) {
+              showToast('Loaded data from Google account');
+            } else if (!state.isDefaultSample && lTime > rTime) {
               pushToFirestore(true);
             }
           }
@@ -3832,8 +3838,9 @@
         if (remote.updatedAt && remote.updatedAt === fbLastPushedAt) return;
         const rTime = remote.updatedAt ? Date.parse(remote.updatedAt) : 0;
         const lTime = state.updatedAt ? Date.parse(state.updatedAt) : 0;
-        if (rTime > lTime) {
+        if (state.isDefaultSample || !lTime || rTime > lTime) {
           if (!Array.isArray(remote.fuelLogs)) remote.fuelLogs = [];
+          delete remote.isDefaultSample;
           state = remote;
           saveState(true);
           applyTheme();
