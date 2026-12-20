@@ -445,17 +445,22 @@
           </div>
         </div>
 
-        <!-- Component Wear Grid -->
-        <div>
-          <h4 class="text-sm font-semibold text-slate-700 uppercase tracking-wider mb-3">Component Wear &amp; Intervals</h4>
-          <div id="garageTaskGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-        </div>
-
         <!-- Service History Table -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
             <h4 class="text-base font-semibold text-slate-900">Service History</h4>
-            <div class="flex items-center gap-2 sm:gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="garageServiceCategoryFilter" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="all">All Types</option>
+                <option value="Oil Change">Oil Change</option>
+                <option value="Oil Filter">Oil Filter</option>
+                <option value="Chain Lube / Adjust">Chain Lube / Adjust</option>
+                <option value="Brake Pads">Brake Pads</option>
+                <option value="Tyres">Tyres</option>
+                <option value="Full Service">Full Service</option>
+                <option value="Inspection">Inspection</option>
+                <option value="Others">Others</option>
+              </select>
               <select id="garageServiceMonthFilter" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
               <button id="btnExportService" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium transition-colors">
                 <i data-lucide="download" class="w-3.5 h-3.5"></i> Export
@@ -839,11 +844,11 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Category</label>
-            <select id="txCategory" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+            <select id="txCategory" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Payment Method</label>
-            <select id="txPaymentMethod" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+            <select id="txPaymentMethod" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
           </div>
         </div>
         <div>
@@ -875,14 +880,12 @@
           <select id="srvBikeId" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Component / Task (Resets wear bar if selected)</label>
-          <select id="srvTaskId" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-            <option value="">Custom / General Service</option>
-          </select>
+          <label class="block text-xs font-medium text-slate-600 mb-1.5">Service Categories <span class="text-slate-400 font-normal">(select one or more)</span></label>
+          <div id="srvCategoriesGrid" class="flex flex-wrap gap-1.5"></div>
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Service Title</label>
-          <input id="srvTitle" type="text" required placeholder="e.g. Engine oil &amp; filter change" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <label class="block text-xs font-medium text-slate-600 mb-1">Notes / Details <span class="text-slate-400 font-normal">(optional)</span></label>
+          <input id="srvTitle" type="text" placeholder="e.g. Motul 7100 10W-40, front brake pads" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -900,11 +903,11 @@
             <input id="srvCost" type="number" inputmode="decimal" min="0" step="0.01" value="0" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Performed By</label>
-            <select id="srvBy" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              <option value="DIY">DIY</option>
-              <option value="Workshop">Workshop / Mechanic</option>
-            </select>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Done By / Workshop</label>
+            <input id="srvBy" type="text" required list="srvBySuggestions" placeholder="e.g. Workshop name or DIY" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <datalist id="srvBySuggestions">
+              <option value="DIY"></option>
+            </datalist>
           </div>
         </div>
         <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer pt-1">
@@ -1154,7 +1157,7 @@
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Country</label>
-            <select id="fuelCountry" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <select id="fuelCountry" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
               <option value="SG">Singapore (SGD)</option>
               <option value="MY">Malaysia (MYR)</option>
             </select>
@@ -1173,11 +1176,11 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Petrol Station</label>
-            <select id="fuelStationBrand" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
+            <select id="fuelStationBrand" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">RON / Fuel Grade</label>
-            <select id="fuelRon" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
+            <select id="fuelRon" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -2133,47 +2136,6 @@
       const bike = state.bikes.find(b => b.id === state.selectedBikeId);
       renderKeyDates(bike);
 
-      const taskGrid = document.getElementById('garageTaskGrid');
-      const bikeTasks = state.tasks.filter(t => t.bikeId === bike.id);
-      if (bikeTasks.length === 0) {
-        taskGrid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center text-slate-500 text-sm">No component intervals tracked for this bike. Click "+ Add Component" to add one.</div>`;
-      } else {
-        taskGrid.innerHTML = bikeTasks.map(task => {
-          const st = getTaskStatus(task, bike);
-          const badgeCls = st.status === 'Overdue' ? 'bg-rose-100 text-rose-700' :
-                           st.status === 'Due Soon' ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700';
-          const barCls = st.status === 'Overdue' ? 'bg-rose-500' :
-                         st.status === 'Due Soon' ? 'bg-amber-500' : 'bg-emerald-500';
-          const remText = st.remaining >= 0 ? `${fmtDist(st.remaining)} remaining` : `${fmtDist(Math.abs(st.remaining))} overdue`;
-          return `
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between gap-3">
-              <div>
-                <div class="flex items-start justify-between gap-2">
-                  <div>
-                    <div class="font-semibold text-slate-900">${escapeHtml(task.component)}</div>
-                    <div class="text-xs text-slate-500 mt-0.5 tabular-nums">Every ${fmtDist(task.intervalKm)} &bull; Last at ${fmtDist(task.lastServiceKm)}</div>
-                  </div>
-                  <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ${badgeCls}">${st.status} (${st.pct}%)</span>
-                </div>
-                <div class="mt-3 w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-                  <div class="${barCls} h-2 rounded-full transition-all" style="width: ${Math.min(100, st.pct)}%"></div>
-                </div>
-                <div class="mt-1.5 flex items-center justify-between text-xs text-slate-500 tabular-nums">
-                  <span>Used: ${fmtDist(st.used)}</span>
-                  <span class="${st.remaining < 0 ? 'text-rose-600 font-medium' : ''}">${remText}</span>
-                </div>
-              </div>
-              <div class="flex items-center justify-between pt-2 border-t border-slate-100">
-                <button onclick="deleteTask('${task.id}')" class="text-xs text-slate-400 hover:text-rose-600 font-medium">Remove</button>
-                <button onclick="openServiceModal('${bike.id}', '${task.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition-colors">
-                  Mark Serviced
-                </button>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-
       renderFuelSection(bike);
 
       const allSrvLogs = state.maintenanceLogs.filter(l => l.bikeId === bike.id).sort((a, b) => b.date.localeCompare(a.date));
@@ -2189,29 +2151,46 @@
         srvMonthSelect.dataset.initialized = '1';
       }
       const activeSrvMonth = srvMonthSelect ? srvMonthSelect.value : 'all';
-      const logs = activeSrvMonth === 'all' ? allSrvLogs : allSrvLogs.filter(l => (l.date || '').startsWith(activeSrvMonth));
+      const srvCatSelect = document.getElementById('garageServiceCategoryFilter');
+      const activeSrvCat = srvCatSelect ? srvCatSelect.value : 'all';
+      const logs = allSrvLogs.filter(l => {
+        const matchMonth = activeSrvMonth === 'all' || (l.date || '').startsWith(activeSrvMonth);
+        if (!matchMonth) return false;
+        if (activeSrvCat === 'all') return true;
+        if (Array.isArray(l.categories) && l.categories.length > 0) {
+          return l.categories.includes(activeSrvCat);
+        }
+        return (l.title || '').toLowerCase().includes(activeSrvCat.toLowerCase());
+      });
       const srvBody = document.getElementById('garageServiceBody');
       const srvEmpty = document.getElementById('garageServiceEmpty');
       if (logs.length === 0) {
         srvBody.innerHTML = '';
         srvEmpty.textContent = allSrvLogs.length === 0
           ? 'No maintenance logs recorded for this bike yet.'
-          : 'No maintenance logs recorded for this month.';
+          : 'No maintenance logs match the selected filters.';
         srvEmpty.classList.remove('hidden');
       } else {
         srvEmpty.classList.add('hidden');
-        srvBody.innerHTML = logs.map(log => `
+        srvBody.innerHTML = logs.map(log => {
+          const cats = Array.isArray(log.categories) && log.categories.length > 0 ? log.categories : [];
+          const catBadges = cats.length > 0
+            ? `<div class="flex flex-wrap gap-1 mb-0.5">${cats.map(c => `<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-medium">${escapeHtml(c)}</span>`).join('')}</div>`
+            : '';
+          const showTitle = log.title && (!cats.length || log.title !== cats.join(', '));
+          const titleHtml = showTitle ? `<div class="${cats.length ? 'text-xs text-slate-500' : 'font-medium text-slate-900'}">${escapeHtml(log.title)}</div>` : '';
+          return `
           <tr class="hover:bg-slate-50/80">
             <td class="py-3 px-4 text-slate-500 tabular-nums whitespace-nowrap">${log.date}</td>
-            <td class="py-3 px-4 font-medium text-slate-900">${escapeHtml(log.title)}</td>
+            <td class="py-3 px-4">${catBadges}${titleHtml}</td>
             <td class="py-3 px-4 text-slate-600 tabular-nums whitespace-nowrap">${fmtDist(log.odometer)}</td>
-            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full text-xs bg-slate-100 text-slate-700">${escapeHtml(log.by)}</span></td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full text-xs bg-slate-100 text-slate-700 whitespace-nowrap">${escapeHtml(log.by || '—')}</span></td>
             <td class="py-3 px-4 text-right font-semibold tabular-nums whitespace-nowrap">${fmtMoney(log.cost)}</td>
             <td class="py-3 px-4 text-right whitespace-nowrap">
               <button onclick="deleteServiceLog('${log.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
             </td>
-          </tr>
-        `).join('');
+          </tr>`;
+        }).join('');
       }
     }
 
@@ -2286,6 +2265,35 @@
       });
     }
 
+    const SERVICE_CATEGORIES = [
+      'Oil Change',
+      'Oil Filter',
+      'Chain Lube / Adjust',
+      'Brake Pads',
+      'Tyres',
+      'Full Service',
+      'Inspection',
+      'Others'
+    ];
+    let selectedSrvCategories = new Set();
+
+    function renderSrvCategoryPills() {
+      const grid = document.getElementById('srvCategoriesGrid');
+      if (!grid) return;
+      grid.innerHTML = SERVICE_CATEGORIES.map(cat => {
+        const active = selectedSrvCategories.has(cat);
+        return `<button type="button" data-srv-cat="${escapeHtml(cat)}" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors ${active ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">${escapeHtml(cat)}</button>`;
+      }).join('');
+      grid.querySelectorAll('button[data-srv-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cat = btn.dataset.srvCat;
+          if (selectedSrvCategories.has(cat)) selectedSrvCategories.delete(cat);
+          else selectedSrvCategories.add(cat);
+          renderSrvCategoryPills();
+        });
+      });
+    }
+
     function openServiceModal(bikeId = '', taskId = '') {
       if (state.bikes.length === 0) {
         showToast('Add a motorbike first in Motorbike Garage');
@@ -2296,26 +2304,21 @@
       bSel.innerHTML = state.bikes.map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('');
       bSel.value = bikeId && state.bikes.some(b => b.id === bikeId) ? bikeId : (state.selectedBikeId || state.bikes[0].id);
 
-      populateServiceTasks(bSel.value, taskId);
+      selectedSrvCategories = new Set();
+      renderSrvCategoryPills();
+      document.getElementById('srvTitle').value = '';
       document.getElementById('srvDate').value = todayISO();
       const bike = state.bikes.find(b => b.id === bSel.value);
       document.getElementById('srvOdo').value = bike ? bike.odometer : 0;
       document.getElementById('srvCost').value = '0';
+      document.getElementById('srvBy').value = '';
+      const dl = document.getElementById('srvBySuggestions');
+      if (dl) {
+        const workshops = Array.from(new Set(['DIY', ...state.maintenanceLogs.map(l => (l.by || '').trim()).filter(Boolean)]));
+        dl.innerHTML = workshops.map(w => `<option value="${escapeHtml(w)}"></option>`).join('');
+      }
       document.getElementById('srvSyncFinance').checked = true;
       openModal('modalService');
-    }
-
-    function populateServiceTasks(bikeId, selectedTaskId = '') {
-      const tSel = document.getElementById('srvTaskId');
-      const tasks = state.tasks.filter(t => t.bikeId === bikeId);
-      tSel.innerHTML = `<option value="">Custom / General Service</option>` + tasks.map(t => `<option value="${t.id}">${escapeHtml(t.component)}</option>`).join('');
-      if (selectedTaskId && tasks.some(t => t.id === selectedTaskId)) {
-        tSel.value = selectedTaskId;
-        const t = tasks.find(x => x.id === selectedTaskId);
-        document.getElementById('srvTitle').value = t.component;
-      } else {
-        document.getElementById('srvTitle').value = '';
-      }
     }
 
     function deleteServiceLog(id) {
@@ -3341,6 +3344,10 @@
       renderGarage();
       if (window.lucide) lucide.createIcons();
     });
+    document.getElementById('garageServiceCategoryFilter')?.addEventListener('change', () => {
+      renderGarage();
+      if (window.lucide) lucide.createIcons();
+    });
     document.getElementById('garageFuelMonthFilter')?.addEventListener('change', () => {
       renderGarage();
       if (window.lucide) lucide.createIcons();
@@ -4263,13 +4270,38 @@
       const bikeId = document.getElementById('fuelBikeId').value;
       const country = document.getElementById('fuelCountry').value;
       const date = document.getElementById('fuelDate').value;
-      const odo = parseFloat(document.getElementById('fuelOdo').value) || 0;
-      const liters = parseFloat(document.getElementById('fuelLiters').value) || 0;
-      const rawCost = parseFloat(document.getElementById('fuelCost').value) || 0;
-      const fxRate = parseFloat(document.getElementById('fuelFxRate').value) || 0.3;
-      const costSgd = country === 'MY' ? Math.round(rawCost * fxRate * 100) / 100 : rawCost;
+      const rawOdoStr = document.getElementById('fuelOdo').value.trim();
+      const rawLitersStr = document.getElementById('fuelLiters').value.trim();
+      const rawCostStr = document.getElementById('fuelCost').value.trim();
+      const rawFxStr = document.getElementById('fuelFxRate').value.trim();
+      const odo = parseFloat(rawOdoStr);
+      const liters = parseFloat(rawLitersStr);
+      const rawCost = parseFloat(rawCostStr);
+      const fxRate = parseFloat(rawFxStr);
       const brand = document.getElementById('fuelStationBrand').value;
       const grade = document.getElementById('fuelRon').value;
+
+      if (!bikeId) { showToast('Please select a motorbike'); return; }
+      if (!country) { showToast('Please select a country'); return; }
+      if (!date) { showToast('Please select a date'); return; }
+      if (rawOdoStr === '' || isNaN(odo) || odo < 0) { showToast('Please enter a valid odometer reading'); return; }
+      if (!brand) { showToast('Please select a petrol station'); return; }
+      if (!grade) { showToast('Please select a RON / fuel grade'); return; }
+      if (rawLitersStr === '' || isNaN(liters) || liters <= 0) { showToast('Please enter a valid fuel volume'); return; }
+      if (rawCostStr === '' || isNaN(rawCost) || rawCost <= 0) { showToast('Please enter a valid total cost'); return; }
+      if (country === 'MY' && (rawFxStr === '' || isNaN(fxRate) || fxRate <= 0)) { showToast('Please enter a valid MYR to SGD rate'); return; }
+
+      const duplicateOdo = (state.fuelLogs || []).find(f =>
+        f.bikeId === bikeId &&
+        f.id !== editId &&
+        Math.abs((parseFloat(f.odometer) || 0) - odo) < 0.001
+      );
+      if (duplicateOdo) {
+        showToast(`Odometer ${fmtDist(odo)} already exists in this bike's fuel log`);
+        return;
+      }
+
+      const costSgd = country === 'MY' ? Math.round(rawCost * fxRate * 100) / 100 : rawCost;
       const stationLabel = grade ? `${brand} (${grade})` : brand;
       const notes = document.getElementById('fuelNotes').value.trim();
       const fullTank = document.getElementById('fuelFullTank').checked;
@@ -4377,17 +4409,31 @@
     document.getElementById('formTx').addEventListener('submit', e => {
       e.preventDefault();
       const id = document.getElementById('txId').value;
+      const rawAmount = document.getElementById('txAmount').value.trim();
+      const amount = parseFloat(rawAmount);
+      const date = document.getElementById('txDate').value;
+      const description = document.getElementById('txDesc').value.trim();
+      const category = document.getElementById('txCategory').value;
+      const paymentMethod = document.getElementById('txPaymentMethod').value;
+      const bikeId = document.getElementById('txBikeId').value;
+
+      if (rawAmount === '' || isNaN(amount) || amount <= 0) { showToast('Please enter a valid amount'); return; }
+      if (!date) { showToast('Please select a date'); return; }
+      if (!description) { showToast('Please enter a description'); return; }
+      if (!category) { showToast('Please select a category'); return; }
+      if (!paymentMethod) { showToast('Please select a payment method'); return; }
+
       const existingTx = id ? state.transactions.find(t => t.id === id) : null;
       const txReceiptId = '';
       const item = {
         id: id || uid('tx'),
         type: currentTxType,
-        amount: parseFloat(document.getElementById('txAmount').value) || 0,
-        date: document.getElementById('txDate').value,
-        description: document.getElementById('txDesc').value.trim(),
-        category: document.getElementById('txCategory').value,
-        paymentMethod: document.getElementById('txPaymentMethod').value,
-        bikeId: document.getElementById('txBikeId').value,
+        amount,
+        date,
+        description,
+        category,
+        paymentMethod,
+        bikeId,
         receiptId: txReceiptId,
         createdAt: (existingTx && existingTx.createdAt) ? existingTx.createdAt : new Date().toISOString()
       };
@@ -4410,29 +4456,33 @@
     document.getElementById('srvBikeId').addEventListener('change', e => {
       const bike = state.bikes.find(b => b.id === e.target.value);
       document.getElementById('srvOdo').value = bike ? bike.odometer : 0;
-      populateServiceTasks(e.target.value);
-    });
-    document.getElementById('srvTaskId').addEventListener('change', e => {
-      const t = state.tasks.find(x => x.id === e.target.value);
-      if (t) document.getElementById('srvTitle').value = t.component;
     });
     document.getElementById('formService').addEventListener('submit', e => {
       e.preventDefault();
       const bikeId = document.getElementById('srvBikeId').value;
-      const taskId = document.getElementById('srvTaskId').value;
-      const title = document.getElementById('srvTitle').value.trim();
+      const categories = Array.from(selectedSrvCategories);
+      const customNote = document.getElementById('srvTitle').value.trim();
       const date = document.getElementById('srvDate').value;
-      const odo = parseFloat(document.getElementById('srvOdo').value) || 0;
-      const cost = parseFloat(document.getElementById('srvCost').value) || 0;
-      const by = document.getElementById('srvBy').value;
+      const rawOdoStr = document.getElementById('srvOdo').value.trim();
+      const rawCostStr = document.getElementById('srvCost').value.trim();
+      const odo = parseFloat(rawOdoStr);
+      const cost = parseFloat(rawCostStr);
+      const by = document.getElementById('srvBy').value.trim();
       const syncFinance = document.getElementById('srvSyncFinance').checked;
+
+      if (!bikeId) { showToast('Please select a motorbike'); return; }
+      if (categories.length === 0) { showToast('Select at least one service category'); return; }
+      if (!date) { showToast('Please select a date'); return; }
+      if (rawOdoStr === '' || isNaN(odo) || odo < 0) { showToast('Please enter a valid odometer reading'); return; }
+      if (rawCostStr === '' || isNaN(cost) || cost < 0) { showToast('Please enter a valid cost'); return; }
+      if (!by) { showToast('Please enter the workshop or Done By'); return; }
+
+      const title = customNote
+        ? `${categories.join(', ')} (${customNote})`
+        : categories.join(', ');
 
       const bike = state.bikes.find(b => b.id === bikeId);
       if (bike && odo > bike.odometer) bike.odometer = odo;
-      if (taskId) {
-        const task = state.tasks.find(t => t.id === taskId);
-        if (task) task.lastServiceKm = odo;
-      }
 
       const srvReceiptId = '';
       let txId = null;
@@ -4454,7 +4504,8 @@
       state.maintenanceLogs.push({
         id: uid('log'),
         bikeId,
-        taskId: taskId || null,
+        taskId: null,
+        categories,
         title,
         date,
         odometer: odo,
