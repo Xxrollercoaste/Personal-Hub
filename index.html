@@ -133,6 +133,32 @@
     html.dark .thin-scroll::-webkit-scrollbar-thumb {
       background: #475569;
     }
+    html.dark .settings-subtab-track {
+      background-color: #0f172a !important;
+      border: 1px solid rgba(51, 65, 85, 0.85) !important;
+    }
+    html.dark .settings-sec-tab,
+    html.dark .set-list-tab {
+      color: #cbd5e1 !important;
+    }
+    html.dark .settings-sec-tab:hover,
+    html.dark .set-list-tab:hover {
+      color: #f8fafc !important;
+    }
+    html.dark .settings-sec-tab.is-active,
+    html.dark .set-list-tab.is-active {
+      background-color: #059669 !important;
+      color: #ffffff !important;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35) !important;
+    }
+    html.dark #modalSettings .settings-card {
+      background-color: rgba(15, 23, 42, 0.55) !important;
+      border-color: rgba(51, 65, 85, 0.85) !important;
+    }
+    html.dark #modalSettings .settings-danger-card {
+      background-color: rgba(136, 19, 55, 0.16) !important;
+      border-color: rgba(244, 63, 94, 0.3) !important;
+    }
     html.dark #garageKeyDatesCard {
       background: linear-gradient(135deg, rgba(6, 78, 59, 0.38) 0%, rgba(15, 23, 42, 0.96) 55%, rgba(6, 78, 59, 0.22) 100%) !important;
       border-color: rgba(16, 185, 129, 0.42) !important;
@@ -163,6 +189,90 @@
     }
     html.dark .hub-switch-item:hover {
       background-color: rgba(30, 41, 59, 0.9) !important;
+    }
+    /* ===== Visual Enhancement Layer ===== */
+    body {
+      background-image:
+        radial-gradient(at 8% 4%, rgba(16, 185, 129, 0.08) 0px, transparent 42%),
+        radial-gradient(at 92% 8%, rgba(99, 102, 241, 0.07) 0px, transparent 40%),
+        radial-gradient(at 50% 95%, rgba(245, 158, 11, 0.05) 0px, transparent 45%);
+      background-attachment: fixed;
+    }
+    html.dark body {
+      background-color: #090f1d;
+      background-image:
+        radial-gradient(at 8% 0%, rgba(16, 185, 129, 0.14) 0px, transparent 42%),
+        radial-gradient(at 94% 6%, rgba(99, 102, 241, 0.12) 0px, transparent 40%),
+        radial-gradient(at 50% 98%, rgba(245, 158, 11, 0.08) 0px, transparent 45%);
+      background-attachment: fixed;
+    }
+    header {
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+      background-color: rgba(255, 255, 255, 0.84) !important;
+    }
+    html.dark header {
+      background-color: rgba(15, 23, 42, 0.82) !important;
+      border-bottom-color: rgba(51, 65, 85, 0.7) !important;
+    }
+    .kpi-card {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      border-radius: 9999px;
+      opacity: 0.9;
+    }
+    .kpi-card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px -10px rgba(15, 23, 42, 0.16);
+    }
+    .kpi-emerald::before { background: linear-gradient(90deg, #10b981, #34d399); }
+    .kpi-rose::before { background: linear-gradient(90deg, #f43f5e, #fb7185); }
+    .kpi-indigo::before { background: linear-gradient(90deg, #6366f1, #818cf8); }
+    .kpi-amber::before { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+    .kpi-sky::before { background: linear-gradient(90deg, #0ea5e9, #38bdf8); }
+    html.dark .kpi-emerald {
+      background: linear-gradient(155deg, rgba(6, 78, 59, 0.28) 0%, #111827 65%) !important;
+      border-color: rgba(16, 185, 129, 0.28) !important;
+    }
+    html.dark .kpi-rose {
+      background: linear-gradient(155deg, rgba(136, 19, 55, 0.26) 0%, #111827 65%) !important;
+      border-color: rgba(244, 63, 94, 0.28) !important;
+    }
+    html.dark .kpi-indigo {
+      background: linear-gradient(155deg, rgba(49, 46, 129, 0.30) 0%, #111827 65%) !important;
+      border-color: rgba(99, 102, 241, 0.30) !important;
+    }
+    html.dark .kpi-amber {
+      background: linear-gradient(155deg, rgba(120, 53, 15, 0.28) 0%, #111827 65%) !important;
+      border-color: rgba(245, 158, 11, 0.30) !important;
+    }
+    html.dark .kpi-sky {
+      background: linear-gradient(155deg, rgba(12, 74, 110, 0.30) 0%, #111827 65%) !important;
+      border-color: rgba(14, 165, 233, 0.30) !important;
+    }
+    html.dark .kpi-icon-emerald { background-color: rgba(16, 185, 129, 0.18) !important; color: #34d399 !important; }
+    html.dark .kpi-icon-rose { background-color: rgba(244, 63, 94, 0.18) !important; color: #fb7185 !important; }
+    html.dark .kpi-icon-indigo { background-color: rgba(99, 102, 241, 0.20) !important; color: #a5b4fc !important; }
+    html.dark .kpi-icon-amber { background-color: rgba(245, 158, 11, 0.18) !important; color: #fbbf24 !important; }
+    html.dark .kpi-icon-sky { background-color: rgba(14, 165, 233, 0.18) !important; color: #38bdf8 !important; }
+    html.dark .cat-range-btn {
+      color: #cbd5e1 !important;
+    }
+    html.dark .cat-range-btn.bg-white {
+      background-color: #059669 !important;
+      color: #ffffff !important;
+    }
+    html.dark #view-garage .fuel-kpi-label {
+      letter-spacing: 0.02em;
     }
   </style>
 </head>
@@ -224,19 +334,19 @@
     <section id="view-dashboard" class="space-y-5">
       <!-- Compact KPI Row -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm">
+        <div class="kpi-card kpi-emerald bg-white rounded-2xl border border-emerald-200/70 p-3.5 shadow-sm">
           <div class="flex items-center justify-between gap-1 text-slate-500 text-[11px] font-medium uppercase tracking-wider">
             <span class="truncate">Income</span>
-            <span class="p-1 rounded-md bg-emerald-50 text-emerald-600 shrink-0"><i data-lucide="trending-up" class="w-3.5 h-3.5"></i></span>
+            <span class="kpi-icon-emerald p-1.5 rounded-lg bg-emerald-50 text-emerald-600 shrink-0"><i data-lucide="trending-up" class="w-3.5 h-3.5"></i></span>
           </div>
           <div id="kpiMonthIncome" class="mt-1 text-lg sm:text-xl font-bold text-emerald-600 tabular-nums">—</div>
           <div id="kpiIncomeSub" class="mt-0.5 text-[11px] text-slate-500 tabular-nums truncate">—</div>
         </div>
 
-        <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm">
+        <div class="kpi-card kpi-rose bg-white rounded-2xl border border-rose-200/70 p-3.5 shadow-sm">
           <div class="flex items-center justify-between gap-1 text-slate-500 text-[11px] font-medium uppercase tracking-wider">
             <span class="truncate">Expense</span>
-            <span class="p-1 rounded-md bg-rose-50 text-rose-600 shrink-0"><i data-lucide="trending-down" class="w-3.5 h-3.5"></i></span>
+            <span class="kpi-icon-rose p-1.5 rounded-lg bg-rose-50 text-rose-600 shrink-0"><i data-lucide="trending-down" class="w-3.5 h-3.5"></i></span>
           </div>
           <div id="kpiMonthSpend" class="mt-1 text-lg sm:text-xl font-bold text-rose-600 tabular-nums">—</div>
           <div class="mt-1.5 w-full bg-slate-100 rounded-full h-1 overflow-hidden">
@@ -245,19 +355,19 @@
           <div id="kpiBudgetSub" class="mt-0.5 text-[11px] text-slate-500 tabular-nums truncate">—</div>
         </div>
 
-        <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm">
+        <div class="kpi-card kpi-indigo bg-white rounded-2xl border border-indigo-200/70 p-3.5 shadow-sm">
           <div class="flex items-center justify-between gap-1 text-slate-500 text-[11px] font-medium uppercase tracking-wider">
             <span class="truncate">This Month Net</span>
-            <span class="p-1 rounded-md bg-indigo-50 text-indigo-600 shrink-0"><i data-lucide="banknote" class="w-3.5 h-3.5"></i></span>
+            <span class="kpi-icon-indigo p-1.5 rounded-lg bg-indigo-50 text-indigo-600 shrink-0"><i data-lucide="banknote" class="w-3.5 h-3.5"></i></span>
           </div>
           <div id="kpiNetBalance" class="mt-1 text-lg sm:text-xl font-bold text-slate-900 tabular-nums">—</div>
           <div id="kpiNetSub" class="mt-0.5 text-[11px] text-slate-500 tabular-nums truncate">—</div>
         </div>
 
-        <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm">
+        <div class="kpi-card kpi-amber bg-white rounded-2xl border border-amber-200/70 p-3.5 shadow-sm">
           <div class="flex items-center justify-between gap-1 text-slate-500 text-[11px] font-medium uppercase tracking-wider">
             <span class="truncate">Motorbike Spend (Month)</span>
-            <span class="p-1 rounded-md bg-amber-50 text-amber-600 shrink-0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="w-3.5 h-3.5"><circle cx="5.2" cy="17.2" r="3.1" stroke="currentColor" stroke-width="2"/><circle cx="18.8" cy="17.2" r="3.1" stroke="currentColor" stroke-width="2"/><path d="M1.8 9.2L7 11.4c1.2-.9 2.8-1.4 4.5-1.4 1.6 0 2.7.5 3.6 1l2.1-3.3 1.2.4-.9 2.3 2.5 1.9c-.4 1.4-1.6 2.4-3 2.8l-2 2.4H8.8l-1.5-2.6-5.5-5.7z" fill="currentColor"/><path d="M15.6 10.5L18.8 17.2M5.2 17.2L8.8 14.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+            <span class="kpi-icon-amber p-1.5 rounded-lg bg-amber-50 text-amber-600 shrink-0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="w-3.5 h-3.5"><circle cx="5.2" cy="17.2" r="3.1" stroke="currentColor" stroke-width="2"/><circle cx="18.8" cy="17.2" r="3.1" stroke="currentColor" stroke-width="2"/><path d="M1.8 9.2L7 11.4c1.2-.9 2.8-1.4 4.5-1.4 1.6 0 2.7.5 3.6 1l2.1-3.3 1.2.4-.9 2.3 2.5 1.9c-.4 1.4-1.6 2.4-3 2.8l-2 2.4H8.8l-1.5-2.6-5.5-5.7z" fill="currentColor"/><path d="M15.6 10.5L18.8 17.2M5.2 17.2L8.8 14.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
           </div>
           <div id="kpiBikeSpend" class="mt-1 text-lg sm:text-xl font-bold text-slate-900 tabular-nums">—</div>
           <div id="kpiBikeSpendSub" class="mt-0.5 text-[11px] text-slate-500 tabular-nums truncate">—</div>
@@ -430,17 +540,17 @@
             <h4 class="text-sm font-semibold text-slate-700 uppercase tracking-wider">Fuel &amp; Economy</h4>
           </div>
           <div class="grid grid-cols-3 gap-2 sm:gap-3">
-            <div class="bg-white rounded-xl border border-slate-200 px-2.5 sm:px-4 py-2.5 sm:py-3 min-w-0 shadow-sm">
-              <div class="text-[11px] sm:text-xs text-slate-500 truncate">Avg Economy</div>
-              <div id="fuelKpiAvg" class="text-sm sm:text-lg font-bold text-slate-900 tabular-nums mt-0.5 truncate">—</div>
+            <div class="kpi-card kpi-emerald bg-white rounded-2xl border border-emerald-200/70 px-2.5 sm:px-4 py-2.5 sm:py-3 min-w-0 shadow-sm">
+              <div class="fuel-kpi-label text-[11px] sm:text-xs text-slate-500 truncate flex items-center gap-1"><i data-lucide="gauge" class="w-3 h-3 text-emerald-500 shrink-0"></i><span>Avg Economy</span></div>
+              <div id="fuelKpiAvg" class="text-sm sm:text-lg font-bold text-slate-900 tabular-nums mt-1 truncate">—</div>
             </div>
-            <div class="bg-white rounded-xl border border-slate-200 px-2.5 sm:px-4 py-2.5 sm:py-3 min-w-0 shadow-sm">
-              <div class="text-[11px] sm:text-xs text-slate-500 truncate">Consumption</div>
-              <div id="fuelKpiL100" class="text-sm sm:text-lg font-bold text-slate-900 tabular-nums mt-0.5 truncate">—</div>
+            <div class="kpi-card kpi-amber bg-white rounded-2xl border border-amber-200/70 px-2.5 sm:px-4 py-2.5 sm:py-3 min-w-0 shadow-sm">
+              <div class="fuel-kpi-label text-[11px] sm:text-xs text-slate-500 truncate flex items-center gap-1"><i data-lucide="droplet" class="w-3 h-3 text-amber-500 shrink-0"></i><span>Consumption</span></div>
+              <div id="fuelKpiL100" class="text-sm sm:text-lg font-bold text-slate-900 tabular-nums mt-1 truncate">—</div>
             </div>
-            <div class="bg-white rounded-xl border border-slate-200 px-2.5 sm:px-4 py-2.5 sm:py-3 min-w-0 shadow-sm">
-              <div class="text-[11px] sm:text-xs text-slate-500 truncate">Last Fill-Up</div>
-              <div id="fuelKpiLast" class="text-sm sm:text-lg font-bold text-slate-900 tabular-nums mt-0.5 truncate">—</div>
+            <div class="kpi-card kpi-sky bg-white rounded-2xl border border-sky-200/70 px-2.5 sm:px-4 py-2.5 sm:py-3 min-w-0 shadow-sm">
+              <div class="fuel-kpi-label text-[11px] sm:text-xs text-slate-500 truncate flex items-center gap-1"><i data-lucide="calendar-clock" class="w-3 h-3 text-sky-500 shrink-0"></i><span>Last Fill-Up</span></div>
+              <div id="fuelKpiLast" class="text-sm sm:text-lg font-bold text-slate-900 tabular-nums mt-1 truncate">—</div>
             </div>
           </div>
         </div>
@@ -1030,86 +1140,165 @@
 
   <!-- Settings & Data Modal -->
   <div id="modalSettings" class="fixed inset-0 z-40 hidden items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto thin-scroll p-6 shadow-xl border border-slate-200 space-y-5">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold text-slate-900">Settings &amp; Data</h3>
-        <button data-close="modalSettings" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
-          <i data-lucide="x" class="w-5 h-5"></i>
+    <div class="bg-white rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto thin-scroll p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+      <!-- Header -->
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-9 h-9 rounded-2xl bg-emerald-600/15 text-emerald-600 flex items-center justify-center shrink-0">
+            <i data-lucide="settings" class="w-4.5 h-4.5"></i>
+          </span>
+          <div class="min-w-0">
+            <h3 class="text-base font-bold text-slate-900 leading-tight">Settings</h3>
+            <p class="text-[11px] text-slate-500 leading-tight mt-0.5">Preferences, lists, sync &amp; backups</p>
+          </div>
+        </div>
+        <button data-close="modalSettings" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-700 flex items-center justify-center transition-colors shrink-0">
+          <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <form id="formSettings" class="space-y-4">
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Currency</label>
-            <select id="setCurrency" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
-              <option value="S$">SGD (S$)</option>
-              <option value="$">USD ($)</option>
-              <option value="€">EUR (€)</option>
-              <option value="£">GBP (£)</option>
-            </select>
+
+      <!-- Segmented Navigation -->
+      <div class="grid grid-cols-4 gap-1 p-1 bg-slate-100 rounded-2xl text-[11px] font-medium">
+        <button type="button" data-settings-sec="general" class="settings-sec-tab is-active flex flex-col items-center justify-center gap-1 py-2 rounded-xl transition-all bg-white text-slate-900 shadow-sm">
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+          <span>General</span>
+        </button>
+        <button type="button" data-settings-sec="lists" class="settings-sec-tab flex flex-col items-center justify-center gap-1 py-2 rounded-xl transition-all text-slate-600 hover:text-slate-900">
+          <i data-lucide="tags" class="w-3.5 h-3.5"></i>
+          <span>Lists</span>
+        </button>
+        <button type="button" data-settings-sec="sync" class="settings-sec-tab flex flex-col items-center justify-center gap-1 py-2 rounded-xl transition-all text-slate-600 hover:text-slate-900">
+          <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
+          <span>Sync</span>
+        </button>
+        <button type="button" data-settings-sec="data" class="settings-sec-tab flex flex-col items-center justify-center gap-1 py-2 rounded-xl transition-all text-slate-600 hover:text-slate-900">
+          <i data-lucide="database" class="w-3.5 h-3.5"></i>
+          <span>Data</span>
+        </button>
+      </div>
+
+      <!-- General Panel -->
+      <form id="formSettings" data-settings-panel="general" class="space-y-3.5">
+        <div class="settings-card rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Currency</label>
+              <select id="setCurrency" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="S$">SGD (S$)</option>
+                <option value="$">USD ($)</option>
+                <option value="€">EUR (€)</option>
+                <option value="£">GBP (£)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Distance</label>
+              <select id="setUnit" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="km">Kilometers (km)</option>
+                <option value="mi">Miles (mi)</option>
+              </select>
+            </div>
           </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Distance Unit</label>
-            <select id="setUnit" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
-              <option value="km">Kilometers (km)</option>
-              <option value="mi">Miles (mi)</option>
-            </select>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Monthly Budget</label>
+              <input id="setBudget" type="number" min="0" step="50" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Appearance</label>
+              <select id="setTheme" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="system">System (Auto)</option>
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+              </select>
+            </div>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Monthly Budget</label>
-            <input id="setBudget" type="number" min="0" step="50" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm tabular-nums" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Appearance</label>
-            <select id="setTheme" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
-              <option value="system">System (Auto)</option>
-              <option value="light">Light</option>
-              <option value="dark">Dark</option>
-            </select>
-          </div>
-        </div>
-        <button type="submit" class="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium">Save Preferences</button>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition-colors">Save Preferences</button>
       </form>
 
-      <div class="border-t border-slate-200 pt-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Google Account Sync</div>
-          <span id="fbSyncStatus" class="text-[11px] font-medium text-slate-400">Signed out</span>
-        </div>
-        <div id="fbSignedOutView" class="space-y-2.5">
-          <button id="btnFbSignIn" type="button" class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium transition-colors">
-            <i data-lucide="cloud" class="w-4 h-4"></i>
-            <span>Sign in with Google</span>
-          </button>
-          <p class="text-[11px] text-slate-500 leading-snug">Sign in once on each device to sync your finances, bikes, fuel logs, and service history live via Firebase Firestore.</p>
-        </div>
-        <div id="fbSignedInView" class="hidden space-y-2.5">
-          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200">
-            <div class="min-w-0">
-              <div id="fbUserName" class="text-xs font-semibold text-slate-900 truncate">Google User</div>
-              <div id="fbUserEmail" class="text-[11px] text-slate-500 truncate"></div>
-            </div>
-            <span class="shrink-0 w-2 h-2 rounded-full bg-emerald-500" title="Live sync active"></span>
+      <!-- Lists Panel -->
+      <div data-settings-panel="lists" class="hidden space-y-3">
+        <div class="settings-card rounded-2xl border border-slate-200 bg-slate-50/70 p-3 space-y-3">
+          <div class="settings-subtab-track grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-xl text-xs font-medium">
+            <button type="button" data-set-list="expense" class="set-list-tab is-active py-1.5 rounded-lg transition-all bg-white text-slate-900 shadow-sm">Expense</button>
+            <button type="button" data-set-list="income" class="set-list-tab py-1.5 rounded-lg transition-all text-slate-600">Income</button>
+            <button type="button" data-set-list="banks" class="set-list-tab py-1.5 rounded-lg transition-all text-slate-600">Banks</button>
           </div>
-          <div class="grid grid-cols-2 gap-2">
-            <button id="btnFbSyncNow" type="button" class="py-2 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700 transition-colors">Sync Now</button>
-            <button id="btnFbSignOut" type="button" class="py-2 px-3 rounded-xl border border-rose-200 hover:bg-rose-50 text-xs font-medium text-rose-600 transition-colors">Sign Out</button>
+          <div id="setListItems" class="space-y-1.5 max-h-52 overflow-y-auto thin-scroll pr-0.5"></div>
+          <div class="space-y-2 pt-2 border-t border-slate-200/80">
+            <div class="flex items-center gap-2">
+              <input id="setListNewInput" type="text" placeholder="Add new category..." class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <button id="btnSetListAdd" type="button" class="shrink-0 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-colors">+ Add</button>
+            </div>
+            <label id="setListIsCardWrap" class="hidden items-center gap-2 text-xs text-slate-600 cursor-pointer px-0.5">
+              <input id="setListIsCard" type="checkbox" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+              <span>Mark as Credit Card</span>
+            </label>
           </div>
         </div>
       </div>
 
-      <div class="border-t border-slate-200 pt-4 space-y-2.5">
-        <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Data Management</div>
-        <div class="grid grid-cols-2 gap-2">
-          <button id="btnExportJson" class="py-2 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700">Export JSON Backup</button>
-          <label class="py-2 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700 text-center cursor-pointer">
-            Import JSON
-            <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden" />
-          </label>
-          <button id="btnResetDemo" class="py-2 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700">Reset Sample Data</button>
-          <button id="btnClearAll" class="py-2 px-3 rounded-xl border border-rose-200 hover:bg-rose-50 text-xs font-medium text-rose-600">Clear All Data</button>
+      <!-- Sync Panel -->
+      <div data-settings-panel="sync" class="hidden space-y-3">
+        <div class="settings-card rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-emerald-600/15 text-emerald-600 flex items-center justify-center shrink-0">
+                <i data-lucide="cloud" class="w-4 h-4"></i>
+              </span>
+              <div>
+                <div class="text-sm font-semibold text-slate-900">Google Sync</div>
+                <div id="fbSyncStatus" class="text-[11px] font-medium text-slate-400">Signed out</div>
+              </div>
+            </div>
+          </div>
+          <div id="fbSignedOutView" class="space-y-2.5">
+            <p class="text-xs text-slate-500 leading-relaxed">Sign in once on each device to keep your finances, bikes, fuel logs, and service history synced in real time.</p>
+            <button id="btnFbSignIn" type="button" class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition-colors">
+              <i data-lucide="log-in" class="w-4 h-4"></i>
+              <span>Sign in with Google</span>
+            </button>
+          </div>
+          <div id="fbSignedInView" class="hidden space-y-3">
+            <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-white border border-slate-200">
+              <div class="min-w-0">
+                <div id="fbUserName" class="text-xs font-semibold text-slate-900 truncate">Google User</div>
+                <div id="fbUserEmail" class="text-[11px] text-slate-500 truncate"></div>
+              </div>
+              <span class="shrink-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-4 ring-emerald-500/20" title="Live sync active"></span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btnFbSyncNow" type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition-colors">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sync Now
+              </button>
+              <button id="btnFbSignOut" type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-xs font-medium text-rose-600 transition-colors">
+                <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Sign Out
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Data Panel -->
+      <div data-settings-panel="data" class="hidden space-y-3">
+        <div class="settings-card rounded-2xl border border-slate-200 bg-slate-50/70 p-3 space-y-2">
+          <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider px-1">Backup &amp; Restore</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnExportJson" class="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition-colors">
+              <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-600"></i> Export JSON
+            </button>
+            <label class="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer transition-colors">
+              <i data-lucide="upload" class="w-3.5 h-3.5 text-emerald-600"></i> Import JSON
+              <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+        <div class="settings-danger-card rounded-2xl border border-rose-200/80 bg-rose-50/60 p-3 space-y-2">
+          <div class="text-[11px] font-semibold text-rose-600 uppercase tracking-wider px-1">Danger Zone</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnResetDemo" class="py-2 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition-colors">Reset Sample</button>
+            <button id="btnClearAll" class="py-2 px-3 rounded-xl border border-rose-300 bg-rose-600 hover:bg-rose-700 text-xs font-semibold text-white transition-colors">Clear All Data</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1526,11 +1715,55 @@
     // ==================== STATE & SAMPLE DATA ====================
     const STORAGE_KEY = 'motoledger_state_v2';
 
-    const EXPENSE_CATEGORIES = ['Food', 'Shopping', 'Bills', 'Entertainment', 'Bike', 'Transport', 'Others'];
-    const INCOME_CATEGORIES = ['Salary', 'PayNow', 'Others'];
-    const PAYMENT_METHODS = ['DBS', 'CIMB', 'Maybank', 'Maribank', 'Cash', 'Others'];
-    const PERSONAL_BANKS = ['DBS', 'CIMB', 'Maybank', 'Maribank'];
-    const CREDIT_CARD_BANKS = ['Maribank'];
+    const DEFAULT_EXPENSE_CATEGORIES = ['Food', 'Shopping', 'Bills', 'Entertainment', 'Bike', 'Transport', 'Others'];
+    const DEFAULT_INCOME_CATEGORIES = ['Salary', 'PayNow', 'Others'];
+    const DEFAULT_PAYMENT_METHODS = ['DBS', 'CIMB', 'Maybank', 'Maribank', 'Cash', 'Others'];
+    const DEFAULT_PERSONAL_BANKS = ['DBS', 'CIMB', 'Maybank', 'Maribank'];
+    const DEFAULT_CREDIT_CARD_BANKS = ['Maribank'];
+
+    function getExpenseCategories() {
+      const list = state && state.settings && Array.isArray(state.settings.expenseCategories) && state.settings.expenseCategories.length
+        ? state.settings.expenseCategories : DEFAULT_EXPENSE_CATEGORIES;
+      return list;
+    }
+    function getIncomeCategories() {
+      const list = state && state.settings && Array.isArray(state.settings.incomeCategories) && state.settings.incomeCategories.length
+        ? state.settings.incomeCategories : DEFAULT_INCOME_CATEGORIES;
+      return list;
+    }
+    function getPersonalBanks() {
+      const list = state && state.settings && Array.isArray(state.settings.personalBanks) && state.settings.personalBanks.length
+        ? state.settings.personalBanks : DEFAULT_PERSONAL_BANKS;
+      return list;
+    }
+    function getCreditCardBanks() {
+      const list = state && state.settings && Array.isArray(state.settings.creditCardBanks)
+        ? state.settings.creditCardBanks : DEFAULT_CREDIT_CARD_BANKS;
+      return list;
+    }
+    function getPaymentMethods() {
+      const list = state && state.settings && Array.isArray(state.settings.paymentMethods) && state.settings.paymentMethods.length
+        ? state.settings.paymentMethods : DEFAULT_PAYMENT_METHODS;
+      return Array.from(new Set([...getPersonalBanks(), ...list]));
+    }
+    function ensureCustomListsState() {
+      if (!state.settings) state.settings = {};
+      if (!Array.isArray(state.settings.expenseCategories) || !state.settings.expenseCategories.length) {
+        state.settings.expenseCategories = [...DEFAULT_EXPENSE_CATEGORIES];
+      }
+      if (!Array.isArray(state.settings.incomeCategories) || !state.settings.incomeCategories.length) {
+        state.settings.incomeCategories = [...DEFAULT_INCOME_CATEGORIES];
+      }
+      if (!Array.isArray(state.settings.personalBanks) || !state.settings.personalBanks.length) {
+        state.settings.personalBanks = [...DEFAULT_PERSONAL_BANKS];
+      }
+      if (!Array.isArray(state.settings.creditCardBanks)) {
+        state.settings.creditCardBanks = [...DEFAULT_CREDIT_CARD_BANKS];
+      }
+      if (!Array.isArray(state.settings.paymentMethods) || !state.settings.paymentMethods.length) {
+        state.settings.paymentMethods = [...DEFAULT_PAYMENT_METHODS];
+      }
+    }
 
     function getDefaultState() {
       return {
@@ -2021,14 +2254,15 @@
 
       const catSelect = document.getElementById('filterCategory');
       const curCat = catSelect.value;
-      const cats = Array.from(new Set([...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES, ...state.transactions.map(t => t.category)]));
+      const cats = Array.from(new Set([...getExpenseCategories(), ...getIncomeCategories(), ...state.transactions.map(t => t.category)]));
       catSelect.innerHTML = `<option value="all">All Categories</option>` + cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
       if (cats.includes(curCat)) catSelect.value = curCat;
 
       const paySelect = document.getElementById('filterPayment');
       const curPay = paySelect.value;
-      paySelect.innerHTML = `<option value="all">All Payment Methods</option>` + PAYMENT_METHODS.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
-      if (PAYMENT_METHODS.includes(curPay)) paySelect.value = curPay;
+      const payList = getPaymentMethods();
+      paySelect.innerHTML = `<option value="all">All Payment Methods</option>` + payList.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+      if (payList.includes(curPay)) paySelect.value = curPay;
 
       const bikeSelect = document.getElementById('filterBike');
       const curBike = bikeSelect.value;
@@ -2216,14 +2450,15 @@
         btn.classList.toggle('text-slate-500', !active);
       });
       const catSel = document.getElementById('txCategory');
-      const cats = type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+      const cats = type === 'income' ? getIncomeCategories() : getExpenseCategories();
       catSel.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
     }
 
     function populateTxPaymentMethods(selected = 'DBS') {
       const sel = document.getElementById('txPaymentMethod');
-      sel.innerHTML = PAYMENT_METHODS.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
-      sel.value = PAYMENT_METHODS.includes(selected) ? selected : 'Others';
+      const payList = getPaymentMethods();
+      sel.innerHTML = payList.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+      sel.value = payList.includes(selected) ? selected : (payList.includes('Others') ? 'Others' : (payList[0] || ''));
     }
 
     function openAddTxModal() {
@@ -2859,8 +3094,9 @@
       document.getElementById('subNextDate').value = editSub ? (editSub.nextDueDate || todayISO()) : todayISO();
       document.getElementById('subCategory').value = editSub ? (editSub.category || 'Entertainment') : 'Entertainment';
       const paySel = document.getElementById('subPaymentMethod');
-      paySel.innerHTML = PAYMENT_METHODS.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
-      paySel.value = editSub && PAYMENT_METHODS.includes(editSub.paymentMethod) ? editSub.paymentMethod : 'DBS';
+      const payList = getPaymentMethods();
+      paySel.innerHTML = payList.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+      paySel.value = editSub && payList.includes(editSub.paymentMethod) ? editSub.paymentMethod : (payList[0] || '');
       openModal('modalSubscription');
     }
 
@@ -2886,7 +3122,8 @@
       ensureSubscriptionsState();
       const s = state.subscriptions.find(x => x.id === id);
       if (!s) return;
-      const finCategory = EXPENSE_CATEGORIES.includes(s.category) ? s.category : (s.category === 'Entertainment' ? 'Entertainment' : 'Bills');
+      const expCats = getExpenseCategories();
+      const finCategory = expCats.includes(s.category) ? s.category : (s.category === 'Entertainment' && expCats.includes('Entertainment') ? 'Entertainment' : (expCats.includes('Bills') ? 'Bills' : expCats[0]));
       state.transactions.push({
         id: uid('tx'),
         type: 'expense',
@@ -2920,8 +3157,9 @@
       bikeSel.innerHTML = `<option value="">None / General</option>` + state.bikes.map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('');
       bikeSel.value = editLoan && editLoan.bikeId ? editLoan.bikeId : (state.selectedBikeId || '');
       const paySel = document.getElementById('loanPaymentMethod');
-      paySel.innerHTML = PAYMENT_METHODS.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
-      paySel.value = editLoan && PAYMENT_METHODS.includes(editLoan.paymentMethod) ? editLoan.paymentMethod : 'DBS';
+      const payList = getPaymentMethods();
+      paySel.innerHTML = payList.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+      paySel.value = editLoan && payList.includes(editLoan.paymentMethod) ? editLoan.paymentMethod : (payList[0] || '');
       document.getElementById('loanMonthlyAmount').value = editLoan ? editLoan.monthlyAmount : '';
       document.getElementById('loanTotalMonths').value = editLoan ? editLoan.totalMonths : '';
       document.getElementById('loanPaidMonths').value = editLoan ? (editLoan.paidMonths || 0) : 0;
@@ -3381,7 +3619,7 @@
       if (!Array.isArray(state.transfers)) {
         state.transfers = [];
       }
-      PERSONAL_BANKS.forEach(name => {
+      getPersonalBanks().forEach(name => {
         if (!state.bankAccounts[name]) {
           state.bankAccounts[name] = { baseBalance: null, asOf: '' };
         }
@@ -3449,7 +3687,7 @@
     function openSetBankBalance(bankName) {
       ensureBankAccountsState();
       const info = computeBankBalance(bankName);
-      const isCard = CREDIT_CARD_BANKS.includes(bankName);
+      const isCard = getCreditCardBanks().includes(bankName);
       document.getElementById('modalBankTitle').textContent = isCard ? `Set ${bankName} Card Balance` : `Set ${bankName} Balance`;
       document.getElementById('bankEditKey').value = bankName;
       document.getElementById('bankEditAmount').value = info.isSet ? info.current.toFixed(2) : '';
@@ -3483,11 +3721,11 @@
       ensureBankAccountsState();
       let combined = 0;
       const cardsEl = document.getElementById('personalBankCards');
-      cardsEl.innerHTML = PERSONAL_BANKS.map(name => {
+      cardsEl.innerHTML = getPersonalBanks().map(name => {
         const info = computeBankBalance(name);
         combined += info.current;
         const accent = getBankAccent(name);
-        const isCard = CREDIT_CARD_BANKS.includes(name);
+        const isCard = getCreditCardBanks().includes(name);
         const asOfLabel = info.asOf
           ? `${isCard ? 'Card • ' : ''}Set ${new Date(info.asOf).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}`
           : (isCard ? 'Credit card' : 'Auto-calculated from logs');
@@ -3504,7 +3742,7 @@
                   <div class="hidden sm:block text-[11px] text-slate-500 truncate">${escapeHtml(asOfLabel)}</div>
                 </div>
               </div>
-              <button type="button" onclick="openSetBankBalance('${name}')" class="shrink-0 px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-md sm:rounded-lg border border-slate-200 hover:bg-slate-50 text-[10px] sm:text-xs font-medium text-slate-700 transition-colors">
+              <button type="button" data-bank="${escapeHtml(name)}" onclick="openSetBankBalance(this.dataset.bank)" class="shrink-0 px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-md sm:rounded-lg border border-slate-200 hover:bg-slate-50 text-[10px] sm:text-xs font-medium text-slate-700 transition-colors">
                 ${info.isSet ? 'Edit' : 'Set'}
               </button>
             </div>
@@ -3520,7 +3758,7 @@
 
       const recentEl = document.getElementById('personalRecentTxList');
       const bankTxItems = state.transactions
-        .filter(t => PERSONAL_BANKS.includes(t.paymentMethod || ''))
+        .filter(t => getPersonalBanks().includes(t.paymentMethod || ''))
         .map(t => ({ kind: 'tx', date: t.date, sortKey: t.createdAt || t.date, data: t }));
       const bankTrItems = (state.transfers || [])
         .map(tr => ({ kind: 'transfer', date: tr.date, sortKey: tr.createdAt || tr.date, data: tr }));
@@ -3723,11 +3961,12 @@
     function openTransferModal() {
       const fromSel = document.getElementById('trFromBank');
       const toSel = document.getElementById('trToBank');
-      const opts = PERSONAL_BANKS.map(b => `<option value="${b}">${b}</option>`).join('');
+      const banks = getPersonalBanks();
+      const opts = banks.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
       fromSel.innerHTML = opts;
       toSel.innerHTML = opts;
-      fromSel.value = PERSONAL_BANKS[0];
-      toSel.value = PERSONAL_BANKS[1];
+      fromSel.value = banks[0] || '';
+      toSel.value = banks[1] || banks[0] || '';
       document.getElementById('trAmount').value = '';
       document.getElementById('trDate').value = todayISO();
       document.getElementById('trNote').value = '';
@@ -4713,7 +4952,241 @@
       document.getElementById('setBudget').value = state.settings.monthlyBudget;
       document.getElementById('setTheme').value = state.settings.theme || 'system';
       updateFbAuthUI();
+      setSettingsSection('general');
+      renderSettingsLists();
       openModal('modalSettings');
+    });
+
+    function setSettingsSection(sec) {
+      document.querySelectorAll('.settings-sec-tab').forEach(btn => {
+        const active = btn.dataset.settingsSec === sec;
+        btn.className = `settings-sec-tab ${active ? 'is-active bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'} flex flex-col items-center justify-center gap-1 py-2 rounded-xl transition-all`;
+      });
+      document.querySelectorAll('[data-settings-panel]').forEach(panel => {
+        panel.classList.toggle('hidden', panel.dataset.settingsPanel !== sec);
+      });
+    }
+    document.querySelectorAll('.settings-sec-tab').forEach(btn => {
+      btn.addEventListener('click', () => setSettingsSection(btn.dataset.settingsSec));
+    });
+
+    let activeSettingsListTab = 'expense';
+    let editingSettingsListIdx = -1;
+    function renderSettingsLists() {
+      ensureCustomListsState();
+      const container = document.getElementById('setListItems');
+      const input = document.getElementById('setListNewInput');
+      const cardWrap = document.getElementById('setListIsCardWrap');
+      if (!container) return;
+
+      document.querySelectorAll('.set-list-tab').forEach(btn => {
+        const active = btn.dataset.setList === activeSettingsListTab;
+        btn.className = `set-list-tab ${active ? 'is-active bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'} py-1.5 rounded-lg transition-all`;
+      });
+
+      if (activeSettingsListTab === 'banks') {
+        if (input) input.placeholder = 'Add bank or card (e.g. UOB, OCBC)...';
+        if (cardWrap) { cardWrap.classList.remove('hidden'); cardWrap.classList.add('flex'); }
+      } else {
+        if (input) input.placeholder = activeSettingsListTab === 'income' ? 'Add income category...' : 'Add expense category...';
+        if (cardWrap) { cardWrap.classList.add('hidden'); cardWrap.classList.remove('flex'); }
+      }
+
+      const items = activeSettingsListTab === 'expense'
+        ? state.settings.expenseCategories
+        : activeSettingsListTab === 'income'
+          ? state.settings.incomeCategories
+          : state.settings.personalBanks;
+      const cards = state.settings.creditCardBanks || [];
+
+      container.innerHTML = items.map((item, idx) => {
+        const isCard = activeSettingsListTab === 'banks' && cards.includes(item);
+        if (editingSettingsListIdx === idx) {
+          return `
+            <div class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-emerald-50/70 border border-emerald-300">
+              <input type="text" data-edit-input="${idx}" value="${escapeHtml(item)}" class="flex-1 min-w-0 px-2 py-1 rounded-md border border-emerald-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <button type="button" data-save-rename="${idx}" class="px-2 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-medium shrink-0">Save</button>
+              <button type="button" data-cancel-rename="1" class="px-1.5 py-1 rounded-md border border-slate-200 bg-white text-slate-600 text-[11px] shrink-0">Cancel</button>
+            </div>`;
+        }
+        return `
+          <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="text-xs font-medium text-slate-800 truncate">${escapeHtml(item)}</span>
+              ${activeSettingsListTab === 'banks' ? `<button type="button" data-toggle-card="${idx}" class="px-1.5 py-0.5 rounded text-[10px] font-medium border transition-colors shrink-0 ${isCard ? 'bg-amber-100 text-amber-800 border-amber-200' : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-100'}" title="Toggle Bank / Credit Card">${isCard ? 'Card' : 'Bank'}</button>` : ''}
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-rename-item="${idx}" class="p-1 rounded text-slate-400 hover:text-emerald-600 hover:bg-white" title="Rename"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+              <button type="button" data-delete-item="${idx}" class="p-1 rounded text-slate-400 hover:text-rose-600 hover:bg-white" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </div>
+          </div>`;
+      }).join('');
+
+      container.querySelectorAll('[data-toggle-card]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const name = items[Number(btn.dataset.toggleCard)];
+          if (!name) return;
+          const idx = state.settings.creditCardBanks.indexOf(name);
+          if (idx >= 0) state.settings.creditCardBanks.splice(idx, 1);
+          else state.settings.creditCardBanks.push(name);
+          saveState();
+          renderSettingsLists();
+          renderAll();
+        });
+      });
+
+      container.querySelectorAll('[data-rename-item]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          editingSettingsListIdx = Number(btn.dataset.renameItem);
+          renderSettingsLists();
+          const inp = container.querySelector(`[data-edit-input="${editingSettingsListIdx}"]`);
+          if (inp) { inp.focus(); inp.select(); }
+        });
+      });
+
+      const commitInlineRename = (i) => {
+        const inp = container.querySelector(`[data-edit-input="${i}"]`);
+        const oldName = items[i];
+        const newName = inp ? inp.value.trim() : '';
+        editingSettingsListIdx = -1;
+        if (!oldName || !newName || newName === oldName) {
+          renderSettingsLists();
+          return;
+        }
+        if (items.some((x, idx) => idx !== i && x.toLowerCase() === newName.toLowerCase())) {
+          showToast(`"${newName}" already exists`);
+          renderSettingsLists();
+          return;
+        }
+        items[i] = newName;
+        if (activeSettingsListTab === 'expense' || activeSettingsListTab === 'income') {
+          state.transactions.forEach(t => {
+            if (t.type === activeSettingsListTab && t.category === oldName) t.category = newName;
+          });
+          if (activeSettingsListTab === 'expense') {
+            (state.subscriptions || []).forEach(s => { if (s.category === oldName) s.category = newName; });
+          }
+        } else {
+          const pIdx = state.settings.paymentMethods.indexOf(oldName);
+          if (pIdx >= 0) state.settings.paymentMethods[pIdx] = newName;
+          else state.settings.paymentMethods.push(newName);
+          const cIdx = state.settings.creditCardBanks.indexOf(oldName);
+          if (cIdx >= 0) state.settings.creditCardBanks[cIdx] = newName;
+          if (state.bankBalances && state.bankBalances[oldName]) {
+            state.bankBalances[newName] = state.bankBalances[oldName];
+            delete state.bankBalances[oldName];
+          }
+          state.transactions.forEach(t => { if (t.paymentMethod === oldName) t.paymentMethod = newName; });
+          (state.transfers || []).forEach(tr => {
+            if (tr.fromBank === oldName) tr.fromBank = newName;
+            if (tr.toBank === oldName) tr.toBank = newName;
+          });
+          (state.subscriptions || []).forEach(s => { if (s.paymentMethod === oldName) s.paymentMethod = newName; });
+          (state.bikeLoans || []).forEach(l => { if (l.paymentMethod === oldName) l.paymentMethod = newName; });
+        }
+        saveState();
+        renderSettingsLists();
+        renderAll();
+        showToast(`Renamed to "${newName}"`);
+      };
+
+      container.querySelectorAll('[data-save-rename]').forEach(btn => {
+        btn.addEventListener('click', () => commitInlineRename(Number(btn.dataset.saveRename)));
+      });
+      container.querySelectorAll('[data-edit-input]').forEach(inp => {
+        inp.addEventListener('keydown', e => {
+          if (e.key === 'Enter') { e.preventDefault(); commitInlineRename(Number(inp.dataset.editInput)); }
+          if (e.key === 'Escape') { editingSettingsListIdx = -1; renderSettingsLists(); }
+        });
+      });
+      container.querySelectorAll('[data-cancel-rename]').forEach(btn => {
+        btn.addEventListener('click', () => { editingSettingsListIdx = -1; renderSettingsLists(); });
+      });
+
+      container.querySelectorAll('[data-delete-item]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.deleteItem);
+          const name = items[i];
+          if (!name) return;
+          if (items.length <= 1) {
+            showToast('Keep at least one item in this list');
+            return;
+          }
+          const doRemove = () => {
+            items.splice(i, 1);
+            if (activeSettingsListTab === 'banks') {
+              state.settings.paymentMethods = state.settings.paymentMethods.filter(p => p !== name);
+              state.settings.creditCardBanks = state.settings.creditCardBanks.filter(c => c !== name);
+            }
+            saveState();
+            renderSettingsLists();
+            renderAll();
+            showToast(`Removed "${name}"`);
+          };
+          const used = activeSettingsListTab === 'banks'
+            ? state.transactions.some(t => t.paymentMethod === name)
+            : state.transactions.some(t => t.type === activeSettingsListTab && t.category === name);
+          if (used) {
+            askConfirm(`Remove "${name}"`, `Existing transactions keep their label, but "${name}" will be removed from dropdowns.`, doRemove);
+          } else {
+            doRemove();
+          }
+        });
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.querySelectorAll('.set-list-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeSettingsListTab = btn.dataset.setList;
+        editingSettingsListIdx = -1;
+        renderSettingsLists();
+      });
+    });
+
+    function addSettingsListItem() {
+      ensureCustomListsState();
+      const input = document.getElementById('setListNewInput');
+      const isCardChk = document.getElementById('setListIsCard');
+      const name = (input.value || '').trim();
+      if (!name) { showToast('Enter a name first'); return; }
+      const items = activeSettingsListTab === 'expense'
+        ? state.settings.expenseCategories
+        : activeSettingsListTab === 'income'
+          ? state.settings.incomeCategories
+          : state.settings.personalBanks;
+      if (items.some(x => x.toLowerCase() === name.toLowerCase())) {
+        showToast(`"${name}" already exists`);
+        return;
+      }
+      items.push(name);
+      if (activeSettingsListTab === 'banks') {
+        if (!state.settings.paymentMethods.some(p => p.toLowerCase() === name.toLowerCase())) {
+          const cashIdx = state.settings.paymentMethods.indexOf('Cash');
+          if (cashIdx >= 0) state.settings.paymentMethods.splice(cashIdx, 0, name);
+          else state.settings.paymentMethods.push(name);
+        }
+        if (isCardChk && isCardChk.checked && !state.settings.creditCardBanks.includes(name)) {
+          state.settings.creditCardBanks.push(name);
+        }
+        if (state.bankBalances && !state.bankBalances[name]) {
+          state.bankBalances[name] = { baseBalance: 0, asOf: null };
+        }
+        if (isCardChk) isCardChk.checked = false;
+      }
+      input.value = '';
+      saveState();
+      renderSettingsLists();
+      renderAll();
+      showToast(`Added "${name}"`);
+    }
+    document.getElementById('btnSetListAdd')?.addEventListener('click', addSettingsListItem);
+    document.getElementById('setListNewInput')?.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addSettingsListItem();
+      }
     });
     document.getElementById('formSettings').addEventListener('submit', e => {
       e.preventDefault();
@@ -5125,11 +5598,11 @@
         const description = String(idxDesc >= 0 ? r[idxDesc] : '').trim() || 'Imported Transaction';
 
         const rawCat = String(idxCat >= 0 ? r[idxCat] : '').trim();
-        const validCats = type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+        const validCats = type === 'income' ? getIncomeCategories() : getExpenseCategories();
         const matchedCat = validCats.find(c => c.toLowerCase() === rawCat.toLowerCase()) || (rawCat || 'Others');
 
         const rawPay = String(idxPay >= 0 ? r[idxPay] : '').trim();
-        const matchedPay = PAYMENT_METHODS.find(p => p.toLowerCase() === rawPay.toLowerCase()) || 'Others';
+        const matchedPay = getPaymentMethods().find(p => p.toLowerCase() === rawPay.toLowerCase()) || 'Others';
 
         const rawBike = String(idxBike >= 0 ? r[idxBike] : '').trim();
         const matchedBike = rawBike ? state.bikes.find(b => b.name.toLowerCase() === rawBike.toLowerCase()) : null;
