@@ -416,12 +416,15 @@
           <h2 class="text-xl font-bold text-slate-900">Motorbike Garage</h2>
           <p class="text-sm text-slate-500">Monitor component wear, log mileage, and track service costs per motorbike.</p>
         </div>
-        <div class="flex items-center gap-2">
-          <button id="btnAddBike" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium transition-colors">
-            <i data-lucide="plus" class="w-4 h-4"></i> Add Motorbike
+        <div class="grid grid-cols-3 gap-1.5 sm:gap-2 sm:flex sm:items-center sm:flex-nowrap w-full sm:w-auto">
+          <button id="btnAddBike" class="inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[11px] sm:text-sm font-medium whitespace-nowrap transition-colors">
+            <i data-lucide="plus" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i> Add Motorbike
           </button>
-          <button id="btnAddTask" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium transition-colors">
-            <i data-lucide="bell-plus" class="w-4 h-4"></i> Add Component
+          <button id="btnLogFuelBar" class="inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[11px] sm:text-sm font-medium whitespace-nowrap transition-colors shadow-sm">
+            <i data-lucide="fuel" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i> Log Fuel
+          </button>
+          <button id="btnAddTask" class="inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] sm:text-sm font-medium whitespace-nowrap transition-colors">
+            <i data-lucide="plus" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i> Add Service
           </button>
         </div>
       </div>
@@ -431,32 +434,6 @@
 
       <!-- Selected Bike Detail -->
       <div id="garageDetailPanel" class="space-y-6">
-        <!-- Odometer & Quick Ride Bar -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div>
-            <div class="flex items-center gap-2">
-              <h3 id="selectedBikeName" class="text-lg font-bold text-slate-900">—</h3>
-              <span id="selectedBikeType" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">—</span>
-            </div>
-            <p id="selectedBikeStats" class="text-sm text-slate-500 mt-1 tabular-nums">—</p>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl p-1">
-              <input id="inputQuickRide" type="number" inputmode="decimal" min="1" step="any" placeholder="Ride dist." class="w-24 sm:w-28 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-              <button id="btnLogRide" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium transition-colors">
-                + Log Ride
-              </button>
-            </div>
-            <button id="btnLogFuelBar" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-medium transition-colors shadow-sm">
-              <i data-lucide="fuel" class="w-4 h-4"></i> + Log Fuel
-            </button>
-            <button id="btnEditBike" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium transition-colors">
-              Edit Motorbike
-            </button>
-          </div>
-        </div>
-
         <!-- Key Dates (Road Tax, Insurance, COE) -->
         <div id="garageKeyDatesCard" class="bg-gradient-to-br from-emerald-50/70 via-white to-slate-50 rounded-2xl border border-emerald-200/80 p-4 sm:p-5 shadow-sm">
           <div class="flex items-center justify-between mb-3.5">
@@ -472,6 +449,27 @@
             <button id="btnEditKeyDates" type="button" class="px-2.5 py-1 rounded-lg border border-emerald-200 bg-white hover:bg-emerald-50 text-xs font-semibold text-emerald-700 transition-colors">Edit Dates</button>
           </div>
           <div id="garageKeyDatesGrid" class="grid grid-cols-3 gap-2 sm:gap-3"></div>
+        </div>
+
+        <!-- Fuel & Economy Summary (Above the Fold) -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-semibold text-slate-700 uppercase tracking-wider">Fuel &amp; Economy</h4>
+          </div>
+          <div class="grid grid-cols-3 gap-2 sm:gap-3">
+            <div class="bg-white rounded-xl border border-slate-200 px-2.5 sm:px-4 py-2.5 sm:py-3 min-w-0 shadow-sm">
+              <div class="text-[11px] sm:text-xs text-slate-500 truncate">Avg Economy</div>
+              <div id="fuelKpiAvg" class="text-sm sm:text-lg font-bold text-slate-900 tabular-nums mt-0.5 truncate">—</div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 px-2.5 sm:px-4 py-2.5 sm:py-3 min-w-0 shadow-sm">
+              <div class="text-[11px] sm:text-xs text-slate-500 truncate">Consumption</div>
+              <div id="fuelKpiL100" class="text-sm sm:text-lg font-bold text-slate-900 tabular-nums mt-0.5 truncate">—</div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 px-2.5 sm:px-4 py-2.5 sm:py-3 min-w-0 shadow-sm">
+              <div class="text-[11px] sm:text-xs text-slate-500 truncate">Last Fill-Up</div>
+              <div id="fuelKpiLast" class="text-sm sm:text-lg font-bold text-slate-900 tabular-nums mt-0.5 truncate">—</div>
+            </div>
+          </div>
         </div>
 
         <!-- Component Wear Grid -->
@@ -514,24 +512,7 @@
 
         <!-- Fuel & Economy Section -->
         <div class="space-y-4">
-          <div class="flex items-center justify-between">
-            <h4 class="text-sm font-semibold text-slate-700 uppercase tracking-wider">Fuel &amp; Economy</h4>
-            <button id="btnLogFuelForBike" class="text-xs font-medium text-amber-600 hover:text-amber-700">+ Log Fuel</button>
-          </div>
-          <div class="grid grid-cols-3 gap-2 sm:gap-3">
-            <div class="bg-white rounded-xl border border-slate-200 px-2.5 sm:px-4 py-2.5 sm:py-3 min-w-0">
-              <div class="text-[11px] sm:text-xs text-slate-500 truncate">Avg Economy</div>
-              <div id="fuelKpiAvg" class="text-sm sm:text-lg font-bold text-slate-900 tabular-nums mt-0.5 truncate">—</div>
-            </div>
-            <div class="bg-white rounded-xl border border-slate-200 px-2.5 sm:px-4 py-2.5 sm:py-3 min-w-0">
-              <div class="text-[11px] sm:text-xs text-slate-500 truncate">Consumption</div>
-              <div id="fuelKpiL100" class="text-sm sm:text-lg font-bold text-slate-900 tabular-nums mt-0.5 truncate">—</div>
-            </div>
-            <div class="bg-white rounded-xl border border-slate-200 px-2.5 sm:px-4 py-2.5 sm:py-3 min-w-0">
-              <div class="text-[11px] sm:text-xs text-slate-500 truncate">Last Fill-Up</div>
-              <div id="fuelKpiLast" class="text-sm sm:text-lg font-bold text-slate-900 tabular-nums mt-0.5 truncate">—</div>
-            </div>
-          </div>
+          <h4 class="text-sm font-semibold text-slate-700 uppercase tracking-wider">Fuel Trend &amp; Logs</h4>
 
           <!-- Fuel Economy Chart -->
           <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
@@ -2164,25 +2145,15 @@
         return `
           <button onclick="selectBike('${bike.id}')" class="text-left p-4 rounded-2xl border transition-all ${selected ? 'bg-emerald-50/60 border-emerald-500 ring-2 ring-emerald-500/20 shadow-sm' : 'bg-white border-slate-200 hover:border-slate-300'}">
             <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-slate-900 truncate">${escapeHtml(bike.name)}</span>
+              <span class="font-bold text-slate-900 truncate">${escapeHtml(bike.name)} <span class="font-normal text-slate-400">-</span> <span class="font-semibold text-slate-700 tabular-nums">${fmtDist(bike.odometer)}</span></span>
               ${alerts > 0 ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700 shrink-0">${alerts} alert${alerts > 1 ? 's' : ''}</span>` : `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-100 text-emerald-700 shrink-0">Healthy</span>`}
             </div>
-            <div class="text-xs text-slate-500 mt-1">${escapeHtml(bike.type)} &bull; <span class="font-medium text-slate-700 tabular-nums">${fmtDist(bike.odometer)}</span></div>
+            <div class="text-xs text-slate-500 mt-1">${escapeHtml(bike.type)}</div>
           </button>
         `;
       }).join('');
 
       const bike = state.bikes.find(b => b.id === state.selectedBikeId);
-      const maintCost = state.maintenanceLogs.filter(l => l.bikeId === bike.id).reduce((s, l) => s + l.cost, 0);
-      const gearCost = state.transactions.filter(t => t.type === 'expense' && t.bikeId === bike.id).reduce((s, t) => s + t.amount, 0);
-      const totalBikeCost = Math.max(maintCost, gearCost);
-      const costPerDist = bike.odometer > 0 ? (totalBikeCost / bike.odometer) : 0;
-
-      document.getElementById('selectedBikeName').textContent = bike.name;
-      document.getElementById('selectedBikeType').textContent = bike.type;
-      document.getElementById('selectedBikeStats').textContent =
-        `Odometer: ${fmtDist(bike.odometer)} • Logged Spend: ${fmtMoney(totalBikeCost)} (${state.settings.currency}${costPerDist.toFixed(2)}/${state.settings.unit})`;
-
       renderKeyDates(bike);
 
       const taskGrid = document.getElementById('garageTaskGrid');
@@ -3367,15 +3338,11 @@
     });
     document.getElementById('btnLogServiceForBike').addEventListener('click', () => openServiceModal(state.selectedBikeId));
     document.getElementById('btnAddBike').addEventListener('click', () => openBikeModal(null));
-    document.getElementById('btnEditBike').addEventListener('click', () => {
-      const bike = state.bikes.find(b => b.id === state.selectedBikeId);
-      if (bike) openBikeModal(bike);
-    });
     document.getElementById('btnEditKeyDates')?.addEventListener('click', () => {
       const bike = state.bikes.find(b => b.id === state.selectedBikeId);
       if (bike) openBikeModal(bike);
     });
-    document.getElementById('btnAddTask').addEventListener('click', openTaskModal);
+    document.getElementById('btnAddTask').addEventListener('click', () => openServiceModal(state.selectedBikeId));
     document.querySelectorAll('.cat-range-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         catChartRange = btn.dataset.catRange;
@@ -3882,7 +3849,6 @@
 
     initFirebaseSync();
     document.getElementById('btnLogFuelBar').addEventListener('click', () => openFuelModal(state.selectedBikeId));
-    document.getElementById('btnLogFuelForBike').addEventListener('click', () => openFuelModal(state.selectedBikeId));
     document.getElementById('fuelBikeId').addEventListener('change', e => {
       const bike = state.bikes.find(b => b.id === e.target.value);
       document.getElementById('fuelOdo').value = bike ? bike.odometer : 0;
@@ -4428,22 +4394,6 @@
     }
     document.getElementById('btnResetFinFilters').addEventListener('click', clearFinancesFilters);
     document.getElementById('btnClearFinFilters').addEventListener('click', clearFinancesFilters);
-
-    document.getElementById('btnLogRide').addEventListener('click', () => {
-      const input = document.getElementById('inputQuickRide');
-      const dist = parseFloat(input.value);
-      if (!dist || dist <= 0) {
-        showToast('Enter a valid ride distance');
-        return;
-      }
-      const bike = state.bikes.find(b => b.id === state.selectedBikeId);
-      if (!bike) return;
-      bike.odometer = Math.round((bike.odometer + dist) * 10) / 10;
-      input.value = '';
-      saveState();
-      renderAll();
-      showToast(`Added ${fmtDist(dist)} to ${bike.name}`);
-    });
 
     document.getElementById('formTx').addEventListener('submit', e => {
       e.preventDefault();
