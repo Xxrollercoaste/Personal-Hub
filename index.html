@@ -151,6 +151,13 @@
       color: #ffffff !important;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35) !important;
     }
+    html.dark #txQuickFillBox {
+      background-color: rgba(6, 78, 59, 0.22) !important;
+      border-color: rgba(16, 185, 129, 0.35) !important;
+    }
+    html.dark #txQuickFillBox .quick-fill-title {
+      color: #6ee7b7 !important;
+    }
     html.dark #modalSettings .settings-card {
       background-color: rgba(15, 23, 42, 0.55) !important;
       border-color: rgba(51, 65, 85, 0.85) !important;
@@ -933,6 +940,16 @@
       </div>
       <form id="formTx" class="space-y-3.5">
         <input type="hidden" id="txId" />
+        <div id="txQuickFillBox" class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-2.5 space-y-1.5">
+          <div class="quick-fill-title flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>Quick Type (auto-fill)</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input id="txQuickInput" type="text" placeholder="e.g. Lunch 7.50 dbs, Salary 3500 cimb" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <button id="btnTxQuickFill" type="button" class="shrink-0 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors">Fill</button>
+          </div>
+        </div>
         <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
           <button type="button" data-tx-type="expense" class="tx-type-btn py-1.5 rounded-lg text-sm font-medium transition-colors">Expense</button>
           <button type="button" data-tx-type="income" class="tx-type-btn py-1.5 rounded-lg text-sm font-medium transition-colors">Income</button>
@@ -2461,6 +2478,254 @@
       sel.value = payList.includes(selected) ? selected : (payList.includes('Others') ? 'Others' : (payList[0] || ''));
     }
 
+    function parseWordNumber(tokens) {
+      const ones = { zero:0, oh:0, one:1, a:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8, nine:9, ten:10, eleven:11, twelve:12, thirteen:13, fourteen:14, fifteen:15, sixteen:16, seventeen:17, eighteen:18, nineteen:19 };
+      const tens = { twenty:20, thirty:30, forty:40, fifty:50, sixty:60, seventy:70, eighty:80, ninety:90 };
+      let total = 0, current = 0, sawAny = false;
+      for (const raw of tokens) {
+        const w = raw.toLowerCase();
+        if (w === 'and') continue;
+        if (w in ones) {
+          if (w === 'a' && sawAny) return null;
+          current += ones[w];
+          sawAny = true;
+        } else if (w in tens) {
+          current += tens[w];
+          sawAny = true;
+        } else if (w === 'hundred') {
+          current = (current || 1) * 100;
+          sawAny = true;
+        } else if (w === 'thousand') {
+          total += (current || 1) * 1000;
+          current = 0;
+          sawAny = true;
+        } else {
+          return null;
+        }
+      }
+      return sawAny ? total + current : null;
+    }
+
+    function extractWordAmount(text) {
+      const numWord = '(?:zero|oh|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)';
+      const seq = `(?:${numWord}(?:[\\s\\-]+(?:and[\\s\\-]+)?${numWord})*)`;
+
+      // Pattern A: "<words> dollars/bucks/sgd [and <words> cents/<words>]"
+      const dollarRe = new RegExp(`\\b(${seq})\\s+(?:dollars?|bucks?|sgd)(?:\\s+(?:and\\s+)?(${seq})(?:\\s+cents?)?)?\\b`, 'i');
+      const dMatch = text.match(dollarRe);
+      if (dMatch) {
+        const whole = parseWordNumber(dMatch[1].split(/[\s\-]+/).filter(Boolean));
+        if (whole !== null) {
+          let frac = 0;
+          if (dMatch[2]) {
+            const c = parseWordNumber(dMatch[2].split(/[\s\-]+/).filter(Boolean));
+            if (c !== null && c >= 0 && c < 100) frac = c / 100;
+          }
+          return { amount: Math.round((whole + frac) * 100) / 100, matched: dMatch[0] };
+        }
+      }
+
+      // Pattern B: "<words> cents"
+      const centRe = new RegExp(`\\b(${seq})\\s+cents?\\b`, 'i');
+      const cMatch = text.match(centRe);
+      if (cMatch) {
+        const cents = parseWordNumber(cMatch[1].split(/[\s\-]+/).filter(Boolean));
+        if (cents !== null) {
+          return { amount: Math.round(cents) / 100, matched: cMatch[0] };
+        }
+      }
+
+      // Pattern C: bare number-word phrase (e.g. "lunch seven dbs" or "grab twelve fifty")
+      const bareRe = new RegExp(`\\b(${seq})\\b`, 'i');
+      const bMatch = text.match(bareRe);
+      if (bMatch) {
+        const parts = bMatch[1].split(/[\s\-]+/).filter(p => p && p.toLowerCase() !== 'and');
+        // Handle "twelve fifty" style shorthand (e.g. 12.50)
+        if (parts.length === 2 && !/hundred|thousand/i.test(bMatch[1])) {
+          const p1 = parseWordNumber([parts[0]]);
+          const p2 = parseWordNumber([parts[1]]);
+          if (p1 !== null && p2 !== null && p1 >= 1 && p1 <= 19 && (parts[1].toLowerCase() === 'fifty' || parts[1].toLowerCase() === 'thirty' || parts[1].toLowerCase() === 'twenty' || parts[1].toLowerCase() === 'forty' || parts[1].toLowerCase() === 'sixty' || parts[1].toLowerCase() === 'seventy' || parts[1].toLowerCase() === 'eighty' || parts[1].toLowerCase() === 'ninety')) {
+            return { amount: Math.round((p1 + p2 / 100) * 100) / 100, matched: bMatch[0] };
+          }
+        }
+        const val = parseWordNumber(parts);
+        if (val !== null && val > 0) {
+          return { amount: val, matched: bMatch[0] };
+        }
+      }
+      return null;
+    }
+
+    function parseQuickTxInput(raw) {
+      const text = (raw || '').trim();
+      if (!text) return null;
+      let rest = text;
+
+      // 1. Date keywords: today / yesterday
+      let date = todayISO();
+      if (/\byesterday\b/i.test(rest)) {
+        const d = new Date();
+        d.setDate(d.getDate() - 1);
+        date = d.toISOString().slice(0, 10);
+        rest = rest.replace(/\byesterday\b/i, ' ');
+      } else if (/\btoday\b/i.test(rest)) {
+        rest = rest.replace(/\btoday\b/i, ' ');
+      }
+
+      // 2. Amount (supports numeric S$12.50 / 12.50 / 12 AND words like "seven dollars", "twenty five bucks", "seven dollars fifty cents")
+      let amount = null;
+      const amtMatch = rest.match(/(?:s\$|sgd|\$)\s*(\d+(?:\.\d{1,2})?)/i)
+        || rest.match(/(?:^|\s)(\d+(?:\.\d{1,2})?)(?=\s|$)/);
+      if (amtMatch) {
+        amount = parseFloat(amtMatch[1]);
+        rest = rest.replace(amtMatch[0], ' ');
+      } else {
+        const wordRes = extractWordAmount(rest);
+        if (wordRes) {
+          amount = wordRes.amount;
+          rest = rest.replace(wordRes.matched, ' ');
+        }
+      }
+
+      // 3. Payment method (matches custom banks/cards from Settings)
+      let paymentMethod = '';
+      const payMethods = [...getPaymentMethods()].sort((a, b) => b.length - a.length);
+      for (const pm of payMethods) {
+        const re = new RegExp(`\\b${pm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
+        if (re.test(rest)) {
+          paymentMethod = pm;
+          rest = rest.replace(re, ' ');
+          break;
+        }
+      }
+
+      // 4. Bike match (optional)
+      let bikeId = '';
+      for (const b of (state.bikes || [])) {
+        if (!b.name) continue;
+        const bLower = b.name.toLowerCase();
+        const tokens = bLower.split(/\s+/).filter(t => t.length >= 3);
+        const fullIdx = rest.toLowerCase().indexOf(bLower);
+        if (fullIdx >= 0) {
+          bikeId = b.id;
+          rest = rest.slice(0, fullIdx) + ' ' + rest.slice(fullIdx + b.name.length);
+          break;
+        }
+        const matchedTok = tokens.find(t => new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(rest));
+        if (matchedTok) {
+          bikeId = b.id;
+          break;
+        }
+      }
+
+      // 5. Type (income vs expense)
+      const lowerFull = text.toLowerCase();
+      const incCats = getIncomeCategories();
+      const expCats = getExpenseCategories();
+      const incomeKw = /\b(salary|paycheck|paynow|income|received|bonus|refund|allowance|dividend|freelance|commission)\b/i;
+      let type = incomeKw.test(lowerFull) ? 'income' : 'expense';
+      if (type === 'expense' && incCats.some(c => c.toLowerCase() !== 'others' && new RegExp(`\\b${c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(lowerFull))) {
+        type = 'income';
+      }
+
+      // 6. Category match (exact custom category first, then SG-friendly keywords)
+      const pool = type === 'income' ? incCats : expCats;
+      let category = '';
+      for (const c of pool) {
+        if (c.toLowerCase() === 'others') continue;
+        if (new RegExp(`\\b${c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(lowerFull)) {
+          category = c;
+          break;
+        }
+      }
+      if (!category) {
+        const kwMap = type === 'income'
+          ? [
+              [/\b(salary|paycheck|wages|bonus)\b/i, 'Salary'],
+              [/\b(paynow|transfer|refund|received)\b/i, 'PayNow']
+            ]
+          : [
+              [/\b(lunch|dinner|breakfast|brunch|supper|food|makan|kopi|coffee|starbucks|tea|teh|bubble tea|boba|liho|koi|chicha|cafe|meal|snack|drink|bento|grabfood|foodpanda|deliveroo|mcd|mcdonald|kfc|burger king|subway|ramen|rice|noodle|chicken rice|bak chor mee|cai fan|caifan|prata|nasi|laksa|mala|hawker|koufu|kopitiam|food republic|grocer|ntuc|fairprice|sheng siong|cold storage|giant|donki|don don donki|bakery|breadtalk)\b/i, 'Food'],
+              [/\b(fuel|petrol|ron|ron95|ron97|ron98|diesel|shell|esso|caltex|spc|petronas|oil|engine oil|tyre|tire|chain|sprocket|brake|brake pad|spark plug|service|servicing|workshop|road tax|coe|helmet|gloves|jacket|raincoat|bike|motorbike|motorcycle|wash|bike wash|loan)\b/i, 'Bike'],
+              [/\b(grab|mrt|bus|taxi|comfort|gojek|tada|ryde|transport|train|ezlink|ez-link|simplygo|erp|parking|hdb parking|coupon|topup|top-up|cashcard)\b/i, 'Transport'],
+              [/\b(netflix|spotify|youtube|disney|disney\+|hbo|movie|cinema|gv|golden village|cathay|shaw|game|steam|playstation|psn|xbox|nintendo|switch|concert|karaoke|ktv|entertainment|bowling|arcade)\b/i, 'Entertainment'],
+              [/\b(bill|bills|telco|singtel|starhub|m1|giga|circles|simba|tpg|myrepublic|sp|sp group|utility|utilities|electric|electricity|water|wifi|broadband|rent|rental|subscription|sub|insurance|phone bill)\b/i, 'Bills'],
+              [/\b(shopee|shoppe|tiktok|tik tok|tiktok shop|lazada|amazon|taobao|shein|carousell|qoo10|zalora|uniqlo|h&m|zara|cotton on|nike|adidas|decathlon|ikea|daiso|miniso|watsons|guardian|sephora|apple|challenger|harvey norman|courts|buy|bought|order|ordered|shop|shopping|clothes|shirt|pants|shoes|bag|gadget|gift|present)\b/i, 'Shopping']
+            ];
+        for (const [re, target] of kwMap) {
+          if (re.test(lowerFull)) {
+            const matched = pool.find(c => c.toLowerCase() === target.toLowerCase());
+            if (matched) { category = matched; break; }
+          }
+        }
+      }
+
+      // 7. Clean description
+      let description = rest.replace(/\s+/g, ' ').replace(/^[\s,\-–—]+|[\s,\-–—]+$/g, '');
+      if (description) {
+        description = description.charAt(0).toUpperCase() + description.slice(1);
+      } else if (category) {
+        description = category;
+      }
+
+      return { type, amount, date, description, category, paymentMethod, bikeId };
+    }
+
+    function detectCategoryFromText(text, type = 'expense') {
+      const lowerFull = (text || '').toLowerCase();
+      if (!lowerFull.trim()) return '';
+      const pool = type === 'income' ? getIncomeCategories() : getExpenseCategories();
+      for (const c of pool) {
+        if (c.toLowerCase() === 'others') continue;
+        if (new RegExp(`\\b${c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(lowerFull)) {
+          return c;
+        }
+      }
+      const kwMap = type === 'income'
+        ? [
+            [/\b(salary|paycheck|wages|bonus|allowance|commission)\b/i, 'Salary'],
+            [/\b(paynow|transfer|refund|received|cashback|rebate|dividend)\b/i, 'PayNow']
+          ]
+        : [
+            [/\b(lunch|dinner|breakfast|brunch|supper|food|makan|kopi|coffee|starbucks|tea|teh|bubble tea|boba|liho|koi|chicha|cafe|meal|snack|drink|bento|grabfood|foodpanda|deliveroo|mcd|mcdonald|kfc|burger king|subway|ramen|rice|noodle|chicken rice|bak chor mee|cai fan|caifan|prata|nasi|laksa|mala|hawker|koufu|kopitiam|food republic|grocer|ntuc|fairprice|sheng siong|cold storage|giant|donki|don don donki|bakery|breadtalk)\b/i, 'Food'],
+            [/\b(fuel|petrol|ron|ron95|ron97|ron98|diesel|shell|esso|caltex|spc|petronas|oil|engine oil|tyre|tire|chain|sprocket|brake|brake pad|spark plug|service|servicing|workshop|road tax|coe|helmet|gloves|jacket|raincoat|bike|motorbike|motorcycle|wash|bike wash|loan)\b/i, 'Bike'],
+            [/\b(grab|mrt|bus|taxi|comfort|gojek|tada|ryde|transport|train|ezlink|ez-link|simplygo|erp|parking|hdb parking|coupon|topup|top-up|cashcard)\b/i, 'Transport'],
+            [/\b(netflix|spotify|youtube|disney|disney\+|hbo|movie|cinema|gv|golden village|cathay|shaw|game|steam|playstation|psn|xbox|nintendo|switch|concert|karaoke|ktv|entertainment|bowling|arcade)\b/i, 'Entertainment'],
+            [/\b(bill|bills|telco|singtel|starhub|m1|giga|circles|simba|tpg|myrepublic|sp|sp group|utility|utilities|electric|electricity|water|wifi|broadband|rent|rental|subscription|sub|insurance|phone bill)\b/i, 'Bills'],
+            [/\b(shopee|shoppe|tiktok|tik tok|tiktok shop|lazada|amazon|taobao|shein|carousell|qoo10|zalora|uniqlo|h&m|zara|cotton on|nike|adidas|decathlon|ikea|daiso|miniso|watsons|guardian|sephora|apple|challenger|harvey norman|courts|buy|bought|order|ordered|shop|shopping|clothes|shirt|pants|shoes|bag|gadget|gift|present)\b/i, 'Shopping']
+          ];
+      for (const [re, target] of kwMap) {
+        if (re.test(lowerFull)) {
+          const matched = pool.find(c => c.toLowerCase() === target.toLowerCase());
+          if (matched) return matched;
+        }
+      }
+      return '';
+    }
+
+    let txCategoryTouchedManually = false;
+
+    function applyQuickTxFill() {
+      const inp = document.getElementById('txQuickInput');
+      if (!inp) return;
+      const parsed = parseQuickTxInput(inp.value);
+      if (!parsed) { showToast('Type something like: Lunch 7.50 dbs'); return; }
+      setTxType(parsed.type);
+      if (parsed.amount !== null && !isNaN(parsed.amount) && parsed.amount > 0) {
+        document.getElementById('txAmount').value = parsed.amount.toFixed(2);
+      }
+      if (parsed.date) document.getElementById('txDate').value = parsed.date;
+      if (parsed.description) document.getElementById('txDesc').value = parsed.description;
+      if (parsed.category) document.getElementById('txCategory').value = parsed.category;
+      if (parsed.paymentMethod) populateTxPaymentMethods(parsed.paymentMethod);
+      if (parsed.bikeId) document.getElementById('txBikeId').value = parsed.bikeId;
+      const parts = [];
+      if (parsed.amount !== null) parts.push(fmtMoney(parsed.amount));
+      if (parsed.category) parts.push(parsed.category);
+      if (parsed.paymentMethod) parts.push(parsed.paymentMethod);
+      showToast(parts.length ? `Filled: ${parts.join(' • ')}` : 'Filled available fields');
+    }
+
     function openAddTxModal() {
       document.getElementById('modalTxTitle').textContent = 'Add Transaction';
       document.getElementById('txId').value = '';
@@ -2471,6 +2736,11 @@
       populateTxPaymentMethods('DBS');
       const bikeSel = document.getElementById('txBikeId');
       bikeSel.innerHTML = `<option value="">None (General)</option>` + state.bikes.map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('');
+      const qBox = document.getElementById('txQuickFillBox');
+      const qInp = document.getElementById('txQuickInput');
+      txCategoryTouchedManually = false;
+      if (qBox) qBox.classList.remove('hidden');
+      if (qInp) qInp.value = '';
       openModal('modalTx');
     }
 
@@ -2488,6 +2758,8 @@
       const bikeSel = document.getElementById('txBikeId');
       bikeSel.innerHTML = `<option value="">None (General)</option>` + state.bikes.map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('');
       bikeSel.value = tx.bikeId || '';
+      const qBox = document.getElementById('txQuickFillBox');
+      if (qBox) qBox.classList.add('hidden');
       openModal('modalTx');
     }
 
@@ -4645,6 +4917,17 @@
     document.getElementById('btnResetFinFilters').addEventListener('click', clearFinancesFilters);
     document.getElementById('btnClearFinFilters').addEventListener('click', clearFinancesFilters);
 
+    document.getElementById('txCategory')?.addEventListener('change', () => { txCategoryTouchedManually = true; });
+    document.getElementById('txDesc')?.addEventListener('input', e => {
+      if (document.getElementById('txId').value) return; // editing existing tx
+      if (txCategoryTouchedManually) return;
+      const detected = detectCategoryFromText(e.target.value, currentTxType);
+      if (detected) document.getElementById('txCategory').value = detected;
+    });
+    document.getElementById('btnTxQuickFill')?.addEventListener('click', applyQuickTxFill);
+    document.getElementById('txQuickInput')?.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); applyQuickTxFill(); }
+    });
     document.getElementById('formTx').addEventListener('submit', e => {
       e.preventDefault();
       const id = document.getElementById('txId').value;
