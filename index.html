@@ -197,6 +197,30 @@
     html.dark .hub-switch-item:hover {
       background-color: rgba(30, 41, 59, 0.9) !important;
     }
+    /* ===== Dashboard Hero & Flow Styles ===== */
+    .dash-hero-card {
+      background: linear-gradient(135deg, #064e3b 0%, #0f172a 60%, #1e293b 100%);
+      color: #f8fafc;
+    }
+    html.dark .dash-hero-card {
+      background: linear-gradient(135deg, rgba(6, 78, 59, 0.55) 0%, #0f172a 58%, rgba(30, 41, 59, 0.92) 100%) !important;
+      border-color: rgba(16, 185, 129, 0.32) !important;
+    }
+    html.dark .dash-tx-filter.is-active {
+      background-color: #059669 !important;
+      color: #ffffff !important;
+    }
+    html.dark .dash-tx-filter:not(.is-active) {
+      color: #cbd5e1 !important;
+    }
+    html.dark .hub-tile {
+      background-color: #111827 !important;
+      border-color: rgba(51, 65, 85, 0.8) !important;
+    }
+    html.dark .hub-tile:hover {
+      border-color: rgba(16, 185, 129, 0.45) !important;
+      background-color: #1e293b !important;
+    }
     /* ===== Visual Enhancement Layer ===== */
     body {
       background-image:
@@ -338,47 +362,108 @@
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-5 pb-28 sm:pt-6 sm:pb-32 space-y-6">
 
     <!-- ==================== DASHBOARD VIEW ==================== -->
-    <section id="view-dashboard" class="space-y-5">
-      <!-- Compact KPI Row -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="kpi-card kpi-emerald bg-white rounded-2xl border border-emerald-200/70 p-3.5 shadow-sm">
-          <div class="flex items-center justify-between gap-1 text-slate-500 text-[11px] font-medium uppercase tracking-wider">
-            <span class="truncate">Income</span>
-            <span class="kpi-icon-emerald p-1.5 rounded-lg bg-emerald-50 text-emerald-600 shrink-0"><i data-lucide="trending-up" class="w-3.5 h-3.5"></i></span>
+    <section id="view-dashboard" class="space-y-4">
+      <!-- Hero Cash Flow Overview (Immediate Incoming & Outgoing at launch) -->
+      <div class="dash-hero-card rounded-3xl border border-emerald-500/25 p-4 sm:p-5 shadow-lg space-y-3.5">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300/90">This Month Net</div>
+            <div id="kpiNetBalance" class="mt-0.5 text-2xl sm:text-3xl font-bold text-white tabular-nums tracking-tight">—</div>
+            <div id="kpiNetSub" class="mt-0.5 text-[11px] text-slate-300 tabular-nums truncate">—</div>
           </div>
-          <div id="kpiMonthIncome" class="mt-1 text-lg sm:text-xl font-bold text-emerald-600 tabular-nums">—</div>
-          <div id="kpiIncomeSub" class="mt-0.5 text-[11px] text-slate-500 tabular-nums truncate">—</div>
+          <button data-goto="finances" type="button" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-medium border border-white/15 transition-colors">
+            <span>Ledger</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </button>
         </div>
 
-        <div class="kpi-card kpi-rose bg-white rounded-2xl border border-rose-200/70 p-3.5 shadow-sm">
-          <div class="flex items-center justify-between gap-1 text-slate-500 text-[11px] font-medium uppercase tracking-wider">
-            <span class="truncate">Expense</span>
-            <span class="kpi-icon-rose p-1.5 rounded-lg bg-rose-50 text-rose-600 shrink-0"><i data-lucide="trending-down" class="w-3.5 h-3.5"></i></span>
+        <!-- Incoming vs Outgoing Ratio Bar -->
+        <div class="space-y-1">
+          <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden flex">
+            <div id="dashFlowBarIn" class="h-full bg-emerald-400 transition-all duration-300" style="width: 50%"></div>
+            <div id="dashFlowBarOut" class="h-full bg-rose-400 transition-all duration-300" style="width: 50%"></div>
           </div>
-          <div id="kpiMonthSpend" class="mt-1 text-lg sm:text-xl font-bold text-rose-600 tabular-nums">—</div>
-          <div class="mt-1.5 w-full bg-slate-100 rounded-full h-1 overflow-hidden">
-            <div id="kpiBudgetBar" class="bg-rose-500 h-1 rounded-full transition-all" style="width: 0%"></div>
+          <div class="flex items-center justify-between text-[10px] font-medium text-slate-300">
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Incoming</span>
+            <span class="inline-flex items-center gap-1">Outgoing <span class="w-2 h-2 rounded-full bg-rose-400"></span></span>
           </div>
-          <div id="kpiBudgetSub" class="mt-0.5 text-[11px] text-slate-500 tabular-nums truncate">—</div>
         </div>
 
-        <div class="kpi-card kpi-indigo bg-white rounded-2xl border border-indigo-200/70 p-3.5 shadow-sm">
-          <div class="flex items-center justify-between gap-1 text-slate-500 text-[11px] font-medium uppercase tracking-wider">
-            <span class="truncate">This Month Net</span>
-            <span class="kpi-icon-indigo p-1.5 rounded-lg bg-indigo-50 text-indigo-600 shrink-0"><i data-lucide="banknote" class="w-3.5 h-3.5"></i></span>
+        <!-- Side-by-Side Incoming & Outgoing -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="rounded-2xl bg-white/10 border border-white/10 p-3 min-w-0">
+            <div class="flex items-center justify-between gap-1 text-[11px] font-medium text-emerald-200">
+              <span>Incoming</span>
+              <i data-lucide="arrow-down-left" class="w-3.5 h-3.5 text-emerald-300 shrink-0"></i>
+            </div>
+            <div id="kpiMonthIncome" class="mt-1 text-lg sm:text-xl font-bold text-emerald-300 tabular-nums truncate">—</div>
+            <div id="kpiIncomeSub" class="mt-0.5 text-[10px] text-slate-300 tabular-nums truncate">—</div>
           </div>
-          <div id="kpiNetBalance" class="mt-1 text-lg sm:text-xl font-bold text-slate-900 tabular-nums">—</div>
-          <div id="kpiNetSub" class="mt-0.5 text-[11px] text-slate-500 tabular-nums truncate">—</div>
+          <div class="rounded-2xl bg-white/10 border border-white/10 p-3 min-w-0">
+            <div class="flex items-center justify-between gap-1 text-[11px] font-medium text-rose-200">
+              <span>Outgoing</span>
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-rose-300 shrink-0"></i>
+            </div>
+            <div id="kpiMonthSpend" class="mt-1 text-lg sm:text-xl font-bold text-rose-300 tabular-nums truncate">—</div>
+            <div class="mt-1.5 w-full bg-white/15 rounded-full h-1 overflow-hidden">
+              <div id="kpiBudgetBar" class="bg-rose-400 h-1 rounded-full transition-all" style="width: 0%"></div>
+            </div>
+            <div id="kpiBudgetSub" class="mt-0.5 text-[10px] text-slate-300 tabular-nums truncate">—</div>
+          </div>
         </div>
 
-        <div class="kpi-card kpi-amber bg-white rounded-2xl border border-amber-200/70 p-3.5 shadow-sm">
-          <div class="flex items-center justify-between gap-1 text-slate-500 text-[11px] font-medium uppercase tracking-wider">
-            <span class="truncate">Motorbike Spend (Month)</span>
-            <span class="kpi-icon-amber p-1.5 rounded-lg bg-amber-50 text-amber-600 shrink-0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="w-3.5 h-3.5"><circle cx="5.2" cy="17.2" r="3.1" stroke="currentColor" stroke-width="2"/><circle cx="18.8" cy="17.2" r="3.1" stroke="currentColor" stroke-width="2"/><path d="M1.8 9.2L7 11.4c1.2-.9 2.8-1.4 4.5-1.4 1.6 0 2.7.5 3.6 1l2.1-3.3 1.2.4-.9 2.3 2.5 1.9c-.4 1.4-1.6 2.4-3 2.8l-2 2.4H8.8l-1.5-2.6-5.5-5.7z" fill="currentColor"/><path d="M15.6 10.5L18.8 17.2M5.2 17.2L8.8 14.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+        <!-- Compact Motorbike Spend Strip -->
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-400/25">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-6 h-6 rounded-lg bg-amber-500/25 text-amber-300 flex items-center justify-center shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="w-3.5 h-3.5"><circle cx="5.2" cy="17.2" r="3.1" stroke="currentColor" stroke-width="2"/><circle cx="18.8" cy="17.2" r="3.1" stroke="currentColor" stroke-width="2"/><path d="M1.8 9.2L7 11.4c1.2-.9 2.8-1.4 4.5-1.4 1.6 0 2.7.5 3.6 1l2.1-3.3 1.2.4-.9 2.3 2.5 1.9c-.4 1.4-1.6 2.4-3 2.8l-2 2.4H8.8l-1.5-2.6-5.5-5.7z" fill="currentColor"/><path d="M15.6 10.5L18.8 17.2M5.2 17.2L8.8 14.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </span>
+            <div class="min-w-0">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-amber-200/90">Motorbike Spend (Month)</div>
+              <div id="kpiBikeSpendSub" class="text-[10px] text-slate-300 tabular-nums truncate">—</div>
+            </div>
           </div>
-          <div id="kpiBikeSpend" class="mt-1 text-lg sm:text-xl font-bold text-slate-900 tabular-nums">—</div>
-          <div id="kpiBikeSpendSub" class="mt-0.5 text-[11px] text-slate-500 tabular-nums truncate">—</div>
+          <div id="kpiBikeSpend" class="text-sm sm:text-base font-bold text-amber-300 tabular-nums shrink-0">—</div>
         </div>
+      </div>
+
+      <!-- Recent Activity (Incoming & Outgoing) — Above the Fold -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base font-semibold text-slate-900">Transactions</h2>
+            <p class="text-[11px] text-slate-500">Your latest transactions at a glance</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="settings-subtab-track inline-flex items-center bg-slate-100 p-0.5 rounded-lg text-[11px] font-medium">
+              <button type="button" data-dash-tx="all" class="dash-tx-filter is-active px-2 py-1 rounded-md bg-white text-slate-900 shadow-sm transition-colors">All</button>
+              <button type="button" data-dash-tx="income" class="dash-tx-filter px-2 py-1 rounded-md text-slate-600 transition-colors">In</button>
+              <button type="button" data-dash-tx="expense" class="dash-tx-filter px-2 py-1 rounded-md text-slate-600 transition-colors">Out</button>
+            </div>
+            <button data-goto="finances" class="text-xs font-medium text-emerald-600 hover:text-emerald-700 whitespace-nowrap">View All &rarr;</button>
+          </div>
+        </div>
+        <div id="dashRecentTxList" class="divide-y divide-slate-100 flex-1"></div>
+      </div>
+
+      <!-- All-in-One Hub Quick Modules -->
+      <div class="grid grid-cols-4 gap-2 sm:gap-3">
+        <button type="button" data-goto="finances" class="hub-tile rounded-2xl bg-white border border-slate-200 p-2.5 sm:p-3 flex flex-col items-center justify-center gap-1.5 shadow-sm transition-all">
+          <span class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-600 flex items-center justify-center"><i data-lucide="wallet" class="w-4 h-4"></i></span>
+          <span class="text-[11px] font-medium text-slate-700 truncate">Finances</span>
+        </button>
+        <button type="button" data-goto="garage" class="hub-tile rounded-2xl bg-white border border-slate-200 p-2.5 sm:p-3 flex flex-col items-center justify-center gap-1.5 shadow-sm transition-all">
+          <span class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-600 flex items-center justify-center"><i data-lucide="wrench" class="w-4 h-4"></i></span>
+          <span class="text-[11px] font-medium text-slate-700 truncate">Garage</span>
+        </button>
+        <button type="button" data-goto="subscriptions" class="hub-tile rounded-2xl bg-white border border-slate-200 p-2.5 sm:p-3 flex flex-col items-center justify-center gap-1.5 shadow-sm transition-all">
+          <span class="w-8 h-8 rounded-xl bg-indigo-500/15 text-indigo-600 flex items-center justify-center"><i data-lucide="repeat" class="w-4 h-4"></i></span>
+          <span class="text-[11px] font-medium text-slate-700 truncate">Subs &amp; Loan</span>
+        </button>
+        <button type="button" data-goto="personal" class="hub-tile rounded-2xl bg-white border border-slate-200 p-2.5 sm:p-3 flex flex-col items-center justify-center gap-1.5 shadow-sm transition-all">
+          <span class="w-8 h-8 rounded-xl bg-sky-500/15 text-sky-600 flex items-center justify-center"><i data-lucide="landmark" class="w-4 h-4"></i></span>
+          <span class="text-[11px] font-medium text-slate-700 truncate">Banks</span>
+        </button>
       </div>
 
       <!-- Charts Row -->
@@ -410,18 +495,6 @@
             <canvas id="chartCashFlow"></canvas>
           </div>
         </div>
-      </div>
-
-      <!-- Bottom: Recent Transactions -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col">
-        <div class="flex items-center justify-between mb-4">
-          <div>
-            <h2 class="text-base font-semibold text-slate-900">Recent Transactions</h2>
-            <p class="text-xs text-slate-500">Latest income &amp; expenses</p>
-          </div>
-          <button data-goto="finances" class="text-xs font-medium text-emerald-600 hover:text-emerald-700">View All &rarr;</button>
-        </div>
-        <div id="dashRecentTxList" class="divide-y divide-slate-100 flex-1"></div>
       </div>
     </section>
 
@@ -1845,6 +1918,7 @@
     let fuelChart = null;
     let fuelChartRange = 'all';
     let catChartRange = 'month';
+    let dashTxFilter = 'all';
     let confirmCallback = null;
     let currentTxType = 'expense';
     let pendingTxReceipt = '';
@@ -2153,21 +2227,43 @@
       document.getElementById('kpiBikeSpend').textContent = fmtMoney(monthBikeSpend);
       document.getElementById('kpiBikeSpendSub').textContent = `${bikePct}% this month • All-time: ${fmtMoney(totalBikeSpend)}`;
 
+      // Update Incoming vs Outgoing ratio bar
+      const totalFlow = monthIncome + monthExpenses;
+      const inPct = totalFlow > 0 ? Math.round((monthIncome / totalFlow) * 100) : 50;
+      const outPct = totalFlow > 0 ? (100 - inPct) : 50;
+      const barIn = document.getElementById('dashFlowBarIn');
+      const barOut = document.getElementById('dashFlowBarOut');
+      if (barIn) barIn.style.width = `${inPct}%`;
+      if (barOut) barOut.style.width = `${outPct}%`;
+
+      document.querySelectorAll('.dash-tx-filter').forEach(btn => {
+        const active = btn.dataset.dashTx === dashTxFilter;
+        btn.className = `dash-tx-filter ${active ? 'is-active bg-white text-slate-900 shadow-sm' : 'text-slate-600'} px-2 py-1 rounded-md transition-colors`;
+      });
+
       const recentEl = document.getElementById('dashRecentTxList');
-      const sortedTx = [...txs].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+      const filteredDashTx = dashTxFilter === 'all' ? txs : txs.filter(t => t.type === dashTxFilter);
+      const sortedTx = [...filteredDashTx]
+        .sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || '').localeCompare(a.createdAt || ''))
+        .slice(0, 6);
       if (sortedTx.length === 0) {
-        recentEl.innerHTML = `<div class="text-sm text-slate-500 py-6 text-center">No transactions recorded yet.</div>`;
+        recentEl.innerHTML = `<div class="text-sm text-slate-500 py-6 text-center">No ${dashTxFilter === 'all' ? '' : (dashTxFilter === 'income' ? 'incoming ' : 'outgoing ')}transactions yet.</div>`;
       } else {
         recentEl.innerHTML = sortedTx.map(tx => {
           const isInc = tx.type === 'income';
           const bike = tx.bikeId ? state.bikes.find(b => b.id === tx.bikeId) : null;
           return `
             <div class="py-2.5 flex items-center justify-between gap-3">
-              <div class="min-w-0">
-                <div class="text-sm font-medium text-slate-900 truncate">${escapeHtml(tx.description)}</div>
-                <div class="text-xs text-slate-500">${tx.date} &bull; ${escapeHtml(tx.category)}${bike ? ` &bull; ${escapeHtml(bike.name)}` : ''}</div>
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${isInc ? 'bg-emerald-500/15 text-emerald-600' : 'bg-rose-500/15 text-rose-600'}">
+                  <i data-lucide="${isInc ? 'arrow-down-left' : 'arrow-up-right'}" class="w-4 h-4"></i>
+                </span>
+                <div class="min-w-0">
+                  <div class="text-sm font-medium text-slate-900 truncate">${escapeHtml(tx.description)}</div>
+                  <div class="text-[11px] text-slate-500 truncate">${tx.date} &bull; ${escapeHtml(tx.category)}${bike ? ` &bull; ${escapeHtml(bike.name)}` : ''}</div>
+                </div>
               </div>
-              <div class="text-sm font-semibold tabular-nums shrink-0 ${isInc ? 'text-emerald-600' : 'text-slate-900'}">
+              <div class="text-sm font-bold tabular-nums shrink-0 ${isInc ? 'text-emerald-600' : 'text-rose-500'}">
                 ${isInc ? '+' : '-'}${fmtMoney(tx.amount)}
               </div>
             </div>
@@ -2212,7 +2308,14 @@
         }
       });
 
-      document.querySelectorAll('.cat-range-btn').forEach(btn => {
+      document.querySelectorAll('.dash-tx-filter').forEach(btn => {
+      btn.addEventListener('click', () => {
+        dashTxFilter = btn.dataset.dashTx;
+        renderDashboard();
+        if (window.lucide) lucide.createIcons();
+      });
+    });
+    document.querySelectorAll('.cat-range-btn').forEach(btn => {
         const active = btn.dataset.catRange === catChartRange;
         btn.classList.toggle('bg-white', active);
         btn.classList.toggle('text-slate-900', active);
