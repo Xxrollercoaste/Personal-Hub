@@ -221,6 +221,41 @@
       border-color: rgba(16, 185, 129, 0.45) !important;
       background-color: #1e293b !important;
     }
+    /* ===== Quick Ask Bar Styles ===== */
+    html.dark #btnQuickAskToggle {
+      background-color: rgba(16, 185, 129, 0.16) !important;
+      border-color: rgba(16, 185, 129, 0.38) !important;
+      color: #6ee7b7 !important;
+    }
+    html.dark #btnQuickAskToggle:hover {
+      background-color: rgba(16, 185, 129, 0.28) !important;
+    }
+    html.dark #askBarShell {
+      background-color: rgba(15, 23, 42, 0.85) !important;
+      border-color: rgba(51, 65, 85, 0.9) !important;
+    }
+    html.dark #askBarShell:focus-within {
+      border-color: rgba(16, 185, 129, 0.65) !important;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14) !important;
+    }
+    html.dark #askBarInput {
+      background-color: transparent !important;
+      border: 0 !important;
+      color: #f8fafc !important;
+    }
+    html.dark #askAnswerCard {
+      background: linear-gradient(155deg, rgba(6, 78, 59, 0.24) 0%, rgba(15, 23, 42, 0.95) 65%) !important;
+      border-color: rgba(16, 185, 129, 0.35) !important;
+    }
+    html.dark .ask-chip {
+      background-color: rgba(30, 41, 59, 0.9) !important;
+      border-color: rgba(51, 65, 85, 0.9) !important;
+      color: #cbd5e1 !important;
+    }
+    html.dark .ask-chip:hover {
+      border-color: rgba(16, 185, 129, 0.55) !important;
+      color: #6ee7b7 !important;
+    }
     /* ===== Visual Enhancement Layer ===== */
     body {
       background-image:
@@ -314,8 +349,12 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <div class="relative flex items-center gap-2 min-w-0">
         <button id="btnHubSwitcher" type="button" aria-label="Switch section" aria-expanded="false" class="inline-flex items-center gap-2.5 py-1 pr-2.5 rounded-xl hover:bg-slate-100/80 transition-colors min-w-0 text-left">
-          <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><rect x="3" y="3" width="7.5" height="7.5" rx="2" fill="currentColor" fill-opacity="0.25"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" fill="currentColor" fill-opacity="0.25"/></svg>
+          <div class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 shadow-md ring-1 ring-white/20 overflow-hidden" style="background: linear-gradient(135deg, #34d399 0%, #059669 52%, #0f766e 100%);">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" class="w-5 h-5">
+              <!-- Clean 4-point hub star / compass emblem (no letters) -->
+              <path d="M16 4.5C16.9 11.4 20.6 15.1 27.5 16C20.6 16.9 16.9 20.6 16 27.5C15.1 20.6 11.4 16.9 4.5 16C11.4 15.1 15.1 11.4 16 4.5Z" fill="#ffffff"/>
+              <circle cx="16" cy="16" r="2.6" fill="#059669"/>
+            </svg>
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-1">
@@ -350,6 +389,9 @@
 
       <!-- Quick Actions -->
       <div class="flex items-center gap-2 shrink-0">
+        <button id="btnQuickAskToggle" type="button" class="p-2 rounded-xl border border-emerald-200 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 transition-colors" title="Quick Ask" aria-label="Open Quick Ask" aria-expanded="false">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+        </button>
         <button id="btnOpenSettings" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 transition-colors" title="Settings &amp; Data" aria-label="Settings and Data">
           <i data-lucide="settings" class="w-4 h-4"></i>
         </button>
@@ -359,7 +401,46 @@
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-5 pb-28 sm:pt-6 sm:pb-32 space-y-6">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4 pb-28 sm:pt-5 sm:pb-32 space-y-4">
+
+    <!-- ==================== QUICK ASK BAR ==================== -->
+    <div id="askBarWrap" class="hidden space-y-2">
+      <form id="askBarForm" class="relative">
+        <div id="askBarShell" class="flex items-center gap-2 rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200 px-3 py-2 shadow-sm focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all">
+          <span class="w-7 h-7 rounded-xl bg-emerald-500/15 text-emerald-600 flex items-center justify-center shrink-0">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          </span>
+          <input id="askBarInput" type="text" autocomplete="off" placeholder="Ask: spent this week, since last salary, food, road tax..." class="flex-1 min-w-0 bg-transparent border-0 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-0" />
+          <button id="btnAskClear" type="button" aria-label="Clear question" class="hidden p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 shrink-0">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+          <button type="submit" aria-label="Ask" class="w-7 h-7 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shrink-0 transition-colors shadow-sm">
+            <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </form>
+      <div id="askChipsRow" class="hidden flex items-center gap-1.5 overflow-x-auto thin-scroll pb-0.5">
+        <button type="button" data-ask-q="How much have I spent this week?" class="ask-chip shrink-0 px-2.5 py-1 rounded-full bg-white border border-slate-200 hover:border-emerald-300 text-[11px] font-medium text-slate-600 transition-colors">This week</button>
+        <button type="button" data-ask-q="How much have I spent since my last salary?" class="ask-chip shrink-0 px-2.5 py-1 rounded-full bg-white border border-slate-200 hover:border-emerald-300 text-[11px] font-medium text-slate-600 transition-colors">Since last salary</button>
+        <button type="button" data-ask-q="How much have I spent this month?" class="ask-chip shrink-0 px-2.5 py-1 rounded-full bg-white border border-slate-200 hover:border-emerald-300 text-[11px] font-medium text-slate-600 transition-colors">This month</button>
+        <button type="button" data-ask-q="What is my biggest expense this month?" class="ask-chip shrink-0 px-2.5 py-1 rounded-full bg-white border border-slate-200 hover:border-emerald-300 text-[11px] font-medium text-slate-600 transition-colors">Biggest expense</button>
+        <button type="button" data-ask-q="How much did I spend on fuel this month?" class="ask-chip shrink-0 px-2.5 py-1 rounded-full bg-white border border-slate-200 hover:border-emerald-300 text-[11px] font-medium text-slate-600 transition-colors">Fuel spend</button>
+        <button type="button" data-ask-q="When is my road tax and COE expiring?" class="ask-chip shrink-0 px-2.5 py-1 rounded-full bg-white border border-slate-200 hover:border-emerald-300 text-[11px] font-medium text-slate-600 transition-colors">Key dates</button>
+        <button type="button" data-ask-q="What is my next bill due?" class="ask-chip shrink-0 px-2.5 py-1 rounded-full bg-white border border-slate-200 hover:border-emerald-300 text-[11px] font-medium text-slate-600 transition-colors">Next bill</button>
+      </div>
+      <div id="askAnswerCard" class="hidden rounded-2xl bg-gradient-to-br from-emerald-50/80 via-white to-slate-50 border border-emerald-200/80 p-3.5 shadow-sm">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0 space-y-1">
+            <div id="askAnswerLabel" class="text-[10px] font-semibold uppercase tracking-wider text-emerald-600">Answer</div>
+            <div id="askAnswerValue" class="text-base sm:text-lg font-bold text-slate-900 tabular-nums leading-snug">—</div>
+            <div id="askAnswerSub" class="text-xs text-slate-500 leading-snug"></div>
+          </div>
+          <button id="btnAskDismiss" type="button" aria-label="Dismiss answer" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100/80 shrink-0">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </div>
 
     <!-- ==================== DASHBOARD VIEW ==================== -->
     <section id="view-dashboard" class="space-y-4">
@@ -6174,6 +6255,294 @@
     });
     document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
     document.addEventListener('gesturechange', e => e.preventDefault(), { passive: false });
+    // ==================== QUICK ASK (OFFLINE ASSISTANT) ====================
+    function fmtSgDateLocal(iso) {
+      if (!iso || iso.length < 10) return iso || '—';
+      const [y, m, d] = iso.slice(0, 10).split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function getDateRangeFromQuery(q) {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const toISO = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      const today = toISO(now);
+
+      if (/\byesterday\b/i.test(q)) {
+        const y = new Date(now); y.setDate(y.getDate() - 1);
+        const s = toISO(y);
+        return { label: 'Yesterday', start: s, end: s };
+      }
+      if (/\btoday\b/i.test(q)) {
+        return { label: 'Today', start: today, end: today };
+      }
+      if (/\blast\s+week\b/i.test(q)) {
+        const day = now.getDay() || 7; // Mon=1..Sun=7
+        const mon = new Date(now); mon.setDate(now.getDate() - day - 6);
+        const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+        return { label: 'Last Week', start: toISO(mon), end: toISO(sun) };
+      }
+      if (/\b(this\s+week|past\s+7\s+days|last\s+7\s+days|weekly)\b/i.test(q)) {
+        const day = now.getDay() || 7;
+        const mon = new Date(now); mon.setDate(now.getDate() - day + 1);
+        return { label: 'This Week', start: toISO(mon), end: today };
+      }
+      if (/\blast\s+month\b/i.test(q)) {
+        const first = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        const last = new Date(now.getFullYear(), now.getMonth(), 0);
+        return { label: 'Last Month', start: toISO(first), end: toISO(last) };
+      }
+      if (/\b(this\s+year|ytd|year\s+to\s+date)\b/i.test(q)) {
+        return { label: `This Year (${now.getFullYear()})`, start: `${now.getFullYear()}-01-01`, end: today };
+      }
+      if (/\ball\s+time\b|\bever\b|\btotal\s+ever\b/i.test(q)) {
+        return { label: 'All Time', start: '0000-01-01', end: '9999-12-31' };
+      }
+      // Default to This Month
+      const first = new Date(now.getFullYear(), now.getMonth(), 1);
+      return { label: 'This Month', start: toISO(first), end: today };
+    }
+
+    function answerAskQuery(raw) {
+      const q = (raw || '').trim();
+      const lower = q.toLowerCase();
+      if (!q) return null;
+
+      const txs = Array.isArray(state.transactions) ? state.transactions : [];
+      const inRange = (d, r) => d >= r.start && d <= r.end;
+
+      // 1. Since last salary / payday
+      if (/since.*(last\s+)?(salary|payday|pay\b|paycheck)/i.test(lower) || /\blast\s+(salary|payday)\b/i.test(lower)) {
+        const salaries = txs
+          .filter(t => t.type === 'income' && (t.category === 'Salary' || /salary|paycheck|wages/i.test(t.description || '')))
+          .sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || '').localeCompare(a.createdAt || ''));
+        if (salaries.length === 0) {
+          return {
+            label: 'Since Last Salary',
+            value: 'No salary logged yet',
+            sub: 'Add an Income transaction under the Salary category to track spending since payday.'
+          };
+        }
+        const lastSal = salaries[0];
+        const spentList = txs.filter(t => t.type === 'expense' && t.date >= lastSal.date);
+        const spentTotal = spentList.reduce((s, t) => s + (parseFloat(t.amount) || 0), 0);
+        const remaining = (parseFloat(lastSal.amount) || 0) - spentTotal;
+        return {
+          label: `Spent Since Last Salary (${fmtSgDateLocal(lastSal.date)})`,
+          value: fmtMoney(spentTotal),
+          sub: `${spentList.length} expense${spentList.length === 1 ? '' : 's'} • Salary: ${fmtMoney(lastSal.amount)} • Left from salary: ${fmtMoney(remaining)}`
+        };
+      }
+
+      // 2. Road tax / Insurance / COE key dates
+      if (/road\s*tax|insurance|\bcoe\b|expir|key\s*dates/i.test(lower)) {
+        const bike = (state.bikes || []).find(b => b.id === state.selectedBikeId) || (state.bikes || [])[0];
+        if (!bike) return { label: 'Key Dates', value: 'No motorbike added', sub: 'Add a motorbike in the Garage tab to track expiries.' };
+        const parts = [];
+        if (bike.roadTaxExpiry) parts.push(`Road Tax: ${fmtSgDateLocal(bike.roadTaxExpiry)}`);
+        if (bike.insuranceExpiry) parts.push(`Insurance: ${fmtSgDateLocal(bike.insuranceExpiry)}`);
+        if (bike.coeExpiry) parts.push(`COE: ${fmtSgDateLocal(bike.coeExpiry)}`);
+        return {
+          label: `${bike.name} • Key Dates`,
+          value: parts.length ? parts[0] : 'No dates saved yet',
+          sub: parts.length > 1 ? parts.slice(1).join(' • ') : 'Tap Edit on your bike card in Garage to set Road Tax, Insurance, and COE dates.'
+        };
+      }
+
+      // 3. Fuel economy / avg km/L
+      if (/fuel\s+econ|km\s*\/\s*l|mpg|consumption|average\s+economy/i.test(lower)) {
+        const bike = (state.bikes || []).find(b => b.id === state.selectedBikeId) || (state.bikes || [])[0];
+        if (!bike) return { label: 'Fuel Economy', value: 'No motorbike added', sub: 'Add a motorbike in Garage first.' };
+        const logs = (state.fuelLogs || []).filter(f => f.bikeId === bike.id).sort((a, b) => (a.odometer || 0) - (b.odometer || 0));
+        let totalDist = 0, totalL = 0, lastFullOdo = null, pendingL = 0;
+        for (const f of logs) {
+          if (lastFullOdo !== null) pendingL += (parseFloat(f.liters) || 0);
+          if (f.fullTank) {
+            if (lastFullOdo !== null && f.odometer > lastFullOdo && pendingL > 0) {
+              totalDist += (f.odometer - lastFullOdo);
+              totalL += pendingL;
+            }
+            lastFullOdo = f.odometer;
+            pendingL = 0;
+          }
+        }
+        if (totalL > 0 && totalDist > 0) {
+          const avg = totalDist / totalL;
+          return {
+            label: `${bike.name} • Avg Fuel Economy`,
+            value: `${avg.toFixed(1)} km/L`,
+            sub: `Across ${Math.round(totalDist).toLocaleString()} km and ${totalL.toFixed(1)} L of full-tank intervals.`
+          };
+        }
+        return { label: 'Fuel Economy', value: 'Not enough data', sub: 'Log at least two full-tank refills to calculate average km/L.' };
+      }
+
+      // 4. Next subscription or bike loan due
+      if (/subscription|\bsubs?\b|bike\s*loan|\bloan\b|next\s*bill|bill\s*due/i.test(lower)) {
+        const today = todayISO();
+        const items = [];
+        (state.subscriptions || []).forEach(s => {
+          if (s.nextDue) items.push({ name: s.name, amount: parseFloat(s.amount) || 0, due: s.nextDue, kind: 'Subscription' });
+        });
+        (state.bikeLoans || []).forEach(l => {
+          if (l.nextDue && (l.monthsPaid || 0) < (l.totalMonths || 0)) {
+            items.push({ name: l.name || 'Bike Loan', amount: parseFloat(l.monthlyAmount) || 0, due: l.nextDue, kind: 'Bike Loan' });
+          }
+        });
+        items.sort((a, b) => a.due.localeCompare(b.due));
+        if (items.length === 0) {
+          return { label: 'Next Bill Due', value: 'None scheduled', sub: 'Add subscriptions or a bike loan under the Personal Hub menu.' };
+        }
+        const next = items[0];
+        const status = next.due < today ? 'Overdue' : (next.due === today ? 'Due today' : `Due ${fmtSgDateLocal(next.due)}`);
+        return {
+          label: `Next ${next.kind} Due`,
+          value: `${next.name} • ${fmtMoney(next.amount)}`,
+          sub: `${status}${items.length > 1 ? ` • ${items.length - 1} more upcoming` : ''}`
+        };
+      }
+
+      const range = getDateRangeFromQuery(lower);
+
+      // 5. Fuel spend shortcut
+      if (/\bfuel\b|\bpetrol\b/.test(lower) && /spend|spent|cost|total|how much/.test(lower)) {
+        const fLogs = (state.fuelLogs || []).filter(f => inRange(f.date, range));
+        const total = fLogs.reduce((s, f) => s + (parseFloat(f.cost) || 0), 0);
+        const liters = fLogs.reduce((s, f) => s + (parseFloat(f.liters) || 0), 0);
+        return {
+          label: `Fuel Spend • ${range.label}`,
+          value: fmtMoney(total),
+          sub: `${fLogs.length} refill${fLogs.length === 1 ? '' : 's'} • ${liters.toFixed(1)} L total`
+        };
+      }
+
+      // 6. Biggest / highest expense
+      if (/biggest|highest|largest|most\s+expensive|top\s+expense/.test(lower)) {
+        const exps = txs.filter(t => t.type === 'expense' && inRange(t.date, range)).sort((a, b) => (b.amount || 0) - (a.amount || 0));
+        if (exps.length === 0) return { label: `Biggest Expense • ${range.label}`, value: fmtMoney(0), sub: 'No expenses logged in this period.' };
+        const top = exps[0];
+        return {
+          label: `Biggest Expense • ${range.label}`,
+          value: `${fmtMoney(top.amount)} • ${top.description}`,
+          sub: `${fmtSgDateLocal(top.date)} • ${top.category}${top.paymentMethod ? ` • ${top.paymentMethod}` : ''}`
+        };
+      }
+
+      // 7. Income / Net / Savings queries
+      if (/\bincome\b|\bearned\b|\bmade\b|\breceived\b/.test(lower) && !/spend|spent/.test(lower)) {
+        const incs = txs.filter(t => t.type === 'income' && inRange(t.date, range));
+        const total = incs.reduce((s, t) => s + (parseFloat(t.amount) || 0), 0);
+        return {
+          label: `Income • ${range.label}`,
+          value: fmtMoney(total),
+          sub: `${incs.length} incoming transaction${incs.length === 1 ? '' : 's'}`
+        };
+      }
+      if (/\bnet\b|\bsaved\b|\bleft\b|\bcash\s*flow\b/.test(lower)) {
+        const inc = txs.filter(t => t.type === 'income' && inRange(t.date, range)).reduce((s, t) => s + (parseFloat(t.amount) || 0), 0);
+        const exp = txs.filter(t => t.type === 'expense' && inRange(t.date, range)).reduce((s, t) => s + (parseFloat(t.amount) || 0), 0);
+        return {
+          label: `Net Cash Flow • ${range.label}`,
+          value: fmtMoney(inc - exp),
+          sub: `Incoming: ${fmtMoney(inc)} • Outgoing: ${fmtMoney(exp)}`
+        };
+      }
+
+      // 8. Category-specific spend (supports custom categories + keyword aliases)
+      const matchedCat = typeof detectCategoryFromText === 'function' ? detectCategoryFromText(lower, 'expense') : '';
+      if (matchedCat && !/\ball\b/.test(lower)) {
+        const list = txs.filter(t => t.type === 'expense' && inRange(t.date, range) && t.category.toLowerCase() === matchedCat.toLowerCase());
+        const total = list.reduce((s, t) => s + (parseFloat(t.amount) || 0), 0);
+        return {
+          label: `${matchedCat} Spend • ${range.label}`,
+          value: fmtMoney(total),
+          sub: `${list.length} transaction${list.length === 1 ? '' : 's'}`
+        };
+      }
+
+      // 9. General spend query
+      if (/spend|spent|expense|cost|paid|out|how much|total/.test(lower)) {
+        const exps = txs.filter(t => t.type === 'expense' && inRange(t.date, range));
+        const total = exps.reduce((s, t) => s + (parseFloat(t.amount) || 0), 0);
+        const byCat = {};
+        exps.forEach(t => { byCat[t.category] = (byCat[t.category] || 0) + (parseFloat(t.amount) || 0); });
+        const topCat = Object.entries(byCat).sort((a, b) => b[1] - a[1])[0];
+        return {
+          label: `Total Spent • ${range.label}`,
+          value: fmtMoney(total),
+          sub: `${exps.length} expense${exps.length === 1 ? '' : 's'}${topCat ? ` • Top: ${topCat[0]} (${fmtMoney(topCat[1])})` : ''}`
+        };
+      }
+
+      return {
+        label: 'Quick Ask',
+        value: "I didn't catch that yet",
+        sub: 'Try: "spent this week", "since last salary", "food this month", "biggest expense", "road tax", or "next bill".'
+      };
+    }
+
+    function showAskAnswer(queryText) {
+      const res = answerAskQuery(queryText);
+      if (!res) return;
+      document.getElementById('askAnswerLabel').textContent = res.label;
+      document.getElementById('askAnswerValue').textContent = res.value;
+      document.getElementById('askAnswerSub').textContent = res.sub || '';
+      document.getElementById('askAnswerCard').classList.remove('hidden');
+      document.getElementById('btnAskClear').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    (function initQuickAsk() {
+      const wrap = document.getElementById('askBarWrap');
+      const toggleBtn = document.getElementById('btnQuickAskToggle');
+      const form = document.getElementById('askBarForm');
+      const inp = document.getElementById('askBarInput');
+      const chips = document.getElementById('askChipsRow');
+      const card = document.getElementById('askAnswerCard');
+      const btnClear = document.getElementById('btnAskClear');
+      const btnDismiss = document.getElementById('btnAskDismiss');
+      if (!form || !inp) return;
+
+      toggleBtn?.addEventListener('click', () => {
+        const opening = wrap.classList.contains('hidden');
+        wrap.classList.toggle('hidden', !opening);
+        toggleBtn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+        if (opening) {
+          chips?.classList.remove('hidden');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          setTimeout(() => inp.focus(), 80);
+        }
+      });
+
+      inp.addEventListener('focus', () => chips?.classList.remove('hidden'));
+      inp.addEventListener('input', () => btnClear?.classList.toggle('hidden', !inp.value.trim() && card.classList.contains('hidden')));
+      form.addEventListener('submit', e => {
+        e.preventDefault();
+        if (!inp.value.trim()) { chips?.classList.remove('hidden'); return; }
+        showAskAnswer(inp.value);
+        inp.blur();
+      });
+      document.querySelectorAll('.ask-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          inp.value = btn.dataset.askQ || btn.textContent.trim();
+          showAskAnswer(inp.value);
+          chips?.classList.add('hidden');
+        });
+      });
+      btnClear?.addEventListener('click', () => {
+        inp.value = '';
+        card?.classList.add('hidden');
+        btnClear.classList.add('hidden');
+        inp.focus();
+      });
+      btnDismiss?.addEventListener('click', () => {
+        card?.classList.add('hidden');
+        chips?.classList.add('hidden');
+        wrap?.classList.add('hidden');
+        toggleBtn?.setAttribute('aria-expanded', 'false');
+        if (!inp.value.trim()) btnClear?.classList.add('hidden');
+      });
+    })();
   </script>
 </body>
 </html>
