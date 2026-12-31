@@ -1497,6 +1497,10 @@
           <input id="srvSyncFinance" type="checkbox" checked class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
           <span>Also record cost as an expense in Finances</span>
         </label>
+        <div id="srvPaymentMethodWrap">
+          <label class="block text-xs font-medium text-slate-600 mb-1">Payment Method <span class="text-slate-400 font-normal">(if cost &gt; 0)</span></label>
+          <select id="srvPaymentMethod" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+        </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" data-close="modalService" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</button>
           <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium">Save Service</button>
@@ -1972,6 +1976,10 @@
             <input id="fuelSyncFinance" type="checkbox" checked class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
             <span>Also record cost as an expense in Finances</span>
           </label>
+          <div id="fuelPaymentMethodWrap" class="pt-1">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Payment Method</label>
+            <select id="fuelPaymentMethod" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
+          </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" data-close="modalFuel" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</button>
@@ -3405,7 +3413,15 @@
         const workshops = Array.from(new Set(['DIY', ...state.maintenanceLogs.map(l => (l.by || '').trim()).filter(Boolean)]));
         dl.innerHTML = workshops.map(w => `<option value="${escapeHtml(w)}"></option>`).join('');
       }
+      const srvPaySel = document.getElementById('srvPaymentMethod');
+      if (srvPaySel) {
+        const payList = getPaymentMethods();
+        srvPaySel.innerHTML = `<option value="">None / No payment</option>` + payList.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+        srvPaySel.value = payList[0] || '';
+      }
       document.getElementById('srvSyncFinance').checked = true;
+      const srvPayWrap = document.getElementById('srvPaymentMethodWrap');
+      if (srvPayWrap) srvPayWrap.classList.remove('hidden');
       openModal('modalService');
     }
 
@@ -3548,6 +3564,12 @@
 
       let totalDist = 0;
       let totalLitersForEcon = 0;
+      const tripMap = {};
+      for (let i = 1; i < logsAsc.length; i++) {
+        const diff = Number(logsAsc[i].odometer) - Number(logsAsc[i - 1].odometer);
+        if (diff > 0) tripMap[logsAsc[i].id] = diff;
+      }
+
       const econMap = {};
       let lastFull = null;
       let accumLiters = 0;
@@ -3607,6 +3629,7 @@
         empty.classList.add('hidden');
         tbody.innerHTML = logsDesc.map(f => {
           const econ = econMap[f.id];
+          const tripDist = tripMap[f.id];
           return `
             <tr class="hover:bg-slate-50/80">
               <td class="py-3 px-4 text-slate-500 tabular-nums whitespace-nowrap">${f.date}</td>
@@ -3617,7 +3640,10 @@
                 </div>
                 ${f.notes ? `<div class="text-[11px] font-normal text-slate-500 mt-0.5">${escapeHtml(f.notes)}</div>` : ''}
               </td>
-              <td class="py-3 px-4 text-slate-600 tabular-nums whitespace-nowrap">${fmtDist(f.odometer)}</td>
+              <td class="py-3 px-4 text-slate-600 tabular-nums whitespace-nowrap">
+                <div>${fmtDist(f.odometer)}</div>
+                ${tripDist ? `<div class="text-[11px] font-normal text-slate-500 mt-0.5">${Math.round(tripDist).toLocaleString()} KM</div>` : ''}
+              </td>
               <td class="py-3 px-4 text-right tabular-nums whitespace-nowrap">${f.liters.toFixed(3)} L</td>
               <td class="py-3 px-4 text-right tabular-nums whitespace-nowrap text-emerald-600 font-medium">${econ ? econ.toFixed(1) + ' ' + state.settings.unit + '/L' : '—'}</td>
               <td class="py-3 px-4 text-right font-semibold tabular-nums whitespace-nowrap">
@@ -3888,6 +3914,12 @@
       document.getElementById('fuelOdo').value = bike ? bike.odometer : 0;
       document.getElementById('fuelLiters').value = '';
       document.getElementById('fuelCost').value = '';
+      const fuelPaySel = document.getElementById('fuelPaymentMethod');
+      if (fuelPaySel) {
+        const payList = getPaymentMethods();
+        fuelPaySel.innerHTML = payList.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+        fuelPaySel.value = payList[0] || '';
+      }
       document.getElementById('fuelNotes').value = '';
       const rawWrap = document.getElementById('fuelRawTextWrap');
       const rawPre = document.getElementById('fuelRawTextPreview');
@@ -3895,6 +3927,8 @@
       if (rawPre) { rawPre.textContent = ''; rawPre.classList.add('hidden'); }
       document.getElementById('fuelFullTank').checked = true;
       document.getElementById('fuelSyncFinance').checked = true;
+      const fuelPayWrap = document.getElementById('fuelPaymentMethodWrap');
+      if (fuelPayWrap) fuelPayWrap.classList.remove('hidden');
       setPendingFuelReceipt('');
       onFuelCountryChange();
       openModal('modalFuel');
@@ -3938,9 +3972,19 @@
         document.getElementById('fuelFxRate').value = Number(f.fxRate || 0.3).toFixed(4);
         document.getElementById('fuelFxStatus').textContent = 'Saved rate (editable)';
       }
+      const fuelPaySel = document.getElementById('fuelPaymentMethod');
+      if (fuelPaySel) {
+        const payList = getPaymentMethods();
+        fuelPaySel.innerHTML = payList.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+        const linkedTx = f.txId ? state.transactions.find(t => t.id === f.txId) : null;
+        const savedPay = f.paymentMethod || (linkedTx && linkedTx.paymentMethod) || '';
+        fuelPaySel.value = payList.includes(savedPay) ? savedPay : (payList[0] || '');
+      }
       document.getElementById('fuelNotes').value = f.notes || '';
       document.getElementById('fuelFullTank').checked = f.fullTank !== false;
       document.getElementById('fuelSyncFinance').checked = Boolean(f.txId);
+      const fuelPayWrap = document.getElementById('fuelPaymentMethodWrap');
+      if (fuelPayWrap) fuelPayWrap.classList.toggle('hidden', !Boolean(f.txId));
       setPendingFuelReceipt('');
       updateFuelPerLiter();
       openModal('modalFuel');
@@ -5436,9 +5480,14 @@
 
       const costSgd = country === 'MY' ? Math.round(rawCost * fxRate * 100) / 100 : rawCost;
       const stationLabel = grade ? `${brand} (${grade})` : brand;
+      const fuelPaymentMethod = (document.getElementById('fuelPaymentMethod')?.value || '').trim();
       const notes = document.getElementById('fuelNotes').value.trim();
       const fullTank = document.getElementById('fuelFullTank').checked;
       const syncFinance = document.getElementById('fuelSyncFinance').checked;
+      if (syncFinance && costSgd > 0 && !fuelPaymentMethod) {
+        showToast('Please select a payment method');
+        return;
+      }
 
       const bike = state.bikes.find(b => b.id === bikeId);
       if (bike && odo > bike.odometer) bike.odometer = odo;
@@ -5460,6 +5509,7 @@
           tx.date = date;
           tx.description = txDesc;
           tx.bikeId = bikeId;
+          tx.paymentMethod = fuelPaymentMethod || tx.paymentMethod || 'DBS';
           tx.receiptId = fuelReceiptId;
           delete tx.receiptImage;
         } else {
@@ -5467,7 +5517,8 @@
           state.transactions.push({
             id: txId,
             type: 'expense',
-            category: 'Bike', paymentMethod: 'DBS',
+            category: 'Bike',
+            paymentMethod: fuelPaymentMethod || 'DBS',
             amount: costSgd,
             date,
             description: txDesc,
@@ -5492,6 +5543,7 @@
         originalCurrency: country === 'MY' ? 'MYR' : 'SGD',
         originalCost: rawCost,
         fxRate: country === 'MY' ? fxRate : 1,
+        paymentMethod: fuelPaymentMethod,
         fullTank,
         station: stationLabel,
         notes,
@@ -5597,6 +5649,12 @@
       showToast(keyDateNote ? `Added • ${keyDateNote}` : (id ? 'Transaction updated' : 'Transaction added'));
     });
 
+    document.getElementById('srvSyncFinance')?.addEventListener('change', e => {
+      document.getElementById('srvPaymentMethodWrap')?.classList.toggle('hidden', !e.target.checked);
+    });
+    document.getElementById('fuelSyncFinance')?.addEventListener('change', e => {
+      document.getElementById('fuelPaymentMethodWrap')?.classList.toggle('hidden', !e.target.checked);
+    });
     document.getElementById('srvBikeId').addEventListener('change', e => {
       const bike = state.bikes.find(b => b.id === e.target.value);
       document.getElementById('srvOdo').value = bike ? bike.odometer : 0;
@@ -5612,6 +5670,7 @@
       const odo = parseFloat(rawOdoStr);
       const cost = parseFloat(rawCostStr);
       const by = document.getElementById('srvBy').value.trim();
+      const srvPaymentMethod = (document.getElementById('srvPaymentMethod')?.value || '').trim();
       const syncFinance = document.getElementById('srvSyncFinance').checked;
 
       if (!bikeId) { showToast('Please select a motorbike'); return; }
@@ -5620,6 +5679,7 @@
       if (rawOdoStr === '' || isNaN(odo) || odo < 0) { showToast('Please enter a valid odometer reading'); return; }
       if (rawCostStr === '' || isNaN(cost) || cost < 0) { showToast('Please enter a valid cost'); return; }
       if (!by) { showToast('Please enter the workshop or Done By'); return; }
+      if (cost > 0 && syncFinance && !srvPaymentMethod) { showToast('Please select a payment method'); return; }
 
       const title = customNote
         ? `${categories.join(', ')} (${customNote})`
@@ -5635,7 +5695,8 @@
         state.transactions.push({
           id: txId,
           type: 'expense',
-          category: 'Bike', paymentMethod: 'DBS',
+          category: 'Bike',
+          paymentMethod: srvPaymentMethod || 'DBS',
           amount: cost,
           date,
           description: title,
@@ -5655,6 +5716,7 @@
         odometer: odo,
         cost,
         by,
+        paymentMethod: cost > 0 ? srvPaymentMethod : '',
         txId,
         receiptId: srvReceiptId
       });
